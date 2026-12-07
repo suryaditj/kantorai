@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kantor AI Clipper Gaming - 3D Isometric</title>
+  <title>Kantor AI Clipper Gaming - 3D Figurine</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
@@ -17,7 +17,7 @@
     }
     .top-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px 8px; background: rgba(15, 23, 42, 0.94);
+      padding: 10px 12px 8px; background: rgba(15, 23, 42, 0.95);
       border-bottom: 1px solid rgba(255,255,255,0.08); z-index: 30;
     }
     .brand-wrap { min-width: 0; flex: 1; }
@@ -35,7 +35,7 @@
     .mode-btn.resting { background: #1e3a8a; border-color: rgba(147,197,253,0.55); color: #dbeafe; }
     .room-strip {
       display: flex; gap: 6px; padding: 7px 12px; overflow-x: auto;
-      background: rgba(13, 20, 38, 0.94); border-bottom: 1px solid rgba(255,255,255,0.06);
+      background: rgba(13, 20, 38, 0.95); border-bottom: 1px solid rgba(255,255,255,0.06);
       scrollbar-width: none; z-index: 25;
     }
     .room-strip::-webkit-scrollbar { display: none; }
@@ -52,11 +52,11 @@
     #labelsLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 10; }
     .char-label-wrap {
       position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column;
-      align-items: center; gap: 3px; white-space: nowrap;
+      align-items: center; gap: 2px; white-space: nowrap;
     }
     .speech-bubble {
       background: #ffffff; color: #0f172a; font-size: 10px; font-weight: 700;
-      padding: 3px 7px; border-radius: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+      padding: 2px 7px; border-radius: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.45);
       border: 1px solid rgba(15,23,42,0.12);
     }
     .name-pill {
@@ -114,7 +114,7 @@
   <div class="top-bar">
     <div class="brand-wrap">
       <div class="brand-title">Kantor AI Clipper Gaming</div>
-      <div class="brand-sub" id="clockSub">3D Studio · Siap sinkron state.json</div>
+      <div class="brand-sub" id="clockSub">3D Figurine · Siap sinkron state.json</div>
     </div>
     <div class="top-actions">
       <button type="button" class="sync-btn" id="syncJsonBtn">↻ JSON</button>
@@ -225,19 +225,20 @@
     EDITOR: ["Pasang teks hook atas", "Atur suara narator", "Cek rasio 9:16"]
   };
 
+  // hairStyle: "short" | "spiky" | "bob" | "bun" | "side"
   const PEOPLE_CFG = [
-    { name: "Bima", room: "GM", x: -7.2, z: -3.6, shirt: 0x38bdf8, cap: 0xffffff },
-    { name: "Rani", room: "GM", x: -5.2, z: -2.2, shirt: 0xa78bfa, cap: 0x1e293b },
-    { name: "Aldi", room: "INTELIJEN", x: -1.6, z: -3.6, shirt: 0x34d399, cap: 0x111827 },
-    { name: "Tari", room: "INTELIJEN", x: 0.4, z: -2.2, shirt: 0xfb923c, cap: 0x3f2e21 },
-    { name: "Doni", room: "KURATOR", x: 4.0, z: -3.6, shirt: 0xf472b6, cap: 0x1e1b4b },
-    { name: "Sari", room: "KURATOR", x: 6.0, z: -2.2, shirt: 0xfacc15, cap: 0x27272a },
-    { name: "Maya", room: "NGOPI", x: -7.0, z: 1.8, shirt: 0x60a5fa, cap: 0x1e293b, rest: true },
-    { name: "Raka", room: "NGOPI", x: -5.4, z: 1.8, shirt: 0xf87171, cap: 0x111827, rest: true },
-    { name: "Yusuf", room: "NGOPI", x: -7.0, z: 3.4, shirt: 0x10b981, cap: 0xffffff, rest: true },
-    { name: "Citra", room: "NGOPI", x: -5.4, z: 3.4, shirt: 0xc084fc, cap: 0x1e293b, rest: true },
-    { name: "Gilang", room: "OLAHRAGA", x: -1.2, z: 2.6, shirt: 0xfbbf24, cap: 0xffffff, rest: true },
-    { name: "Teguh", room: "EDITOR", x: 4.2, z: 2.6, shirt: 0x2dd4bf, cap: 0x0f172a, coord: true }
+    { name: "Bima", room: "GM", x: -7.2, z: -3.6, shirt: 0x38bdf8, pants: 0x1e293b, hair: 0x1f2937, hairStyle: "short", isFemale: false },
+    { name: "Rani", room: "GM", x: -5.2, z: -2.2, shirt: 0xa78bfa, pants: 0x334155, hair: 0x3b1d14, hairStyle: "bun", isFemale: true },
+    { name: "Aldi", room: "INTELIJEN", x: -1.6, z: -3.6, shirt: 0x34d399, pants: 0x0f172a, hair: 0x111827, hairStyle: "spiky", isFemale: false },
+    { name: "Tari", room: "INTELIJEN", x: 0.4, z: -2.2, shirt: 0xfb923c, pants: 0x1e293b, hair: 0x451a03, hairStyle: "bob", isFemale: true },
+    { name: "Doni", room: "KURATOR", x: 4.0, z: -3.6, shirt: 0xf472b6, pants: 0x1e293b, hair: 0x18181b, hairStyle: "side", isFemale: false },
+    { name: "Sari", room: "KURATOR", x: 6.0, z: -2.2, shirt: 0xfacc15, pants: 0x334155, hair: 0x292524, hairStyle: "bun", isFemale: true },
+    { name: "Maya", room: "NGOPI", x: -7.0, z: 1.8, shirt: 0x60a5fa, pants: 0x1e293b, hair: 0x3f1d2b, hairStyle: "bob", isFemale: true, rest: true },
+    { name: "Raka", room: "NGOPI", x: -5.4, z: 1.8, shirt: 0xf87171, pants: 0x111827, hair: 0x1c1917, hairStyle: "short", isFemale: false, rest: true },
+    { name: "Yusuf", room: "NGOPI", x: -7.0, z: 3.4, shirt: 0x10b981, pants: 0x1e293b, hair: 0x27272a, hairStyle: "spiky", isFemale: false, rest: true },
+    { name: "Citra", room: "NGOPI", x: -5.4, z: 3.4, shirt: 0xc084fc, pants: 0x334155, hair: 0x31102f, hairStyle: "bun", isFemale: true, rest: true },
+    { name: "Gilang", room: "OLAHRAGA", x: -1.2, z: 2.6, shirt: 0xfbbf24, pants: 0x1e293b, hair: 0x111827, hairStyle: "side", isFemale: false, rest: true },
+    { name: "Teguh", room: "EDITOR", x: 4.2, z: 2.6, shirt: 0x2dd4bf, pants: 0x0f172a, hair: 0x1f2937, hairStyle: "short", isFemale: false, coord: true }
   ];
 
   let liveState = {
@@ -282,7 +283,6 @@
     0.1,
     100
   );
-  // Sudut isometrik seperti gambar referensi
   camera.position.set(14, 15, 14);
   camera.lookAt(0, 0, 0);
 
@@ -293,7 +293,7 @@
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
 
-  const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.85);
+  const ambientLight = new THREE.AmbientLight(0xe2e8f0, 0.9);
   scene.add(ambientLight);
   const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
   dirLight.position.set(10, 18, 9);
@@ -302,7 +302,6 @@
   dirLight.shadow.mapSize.height = 1024;
   scene.add(dirLight);
 
-  // Lantai dasar kantor 3D
   const baseFloor = new THREE.Mesh(
     new THREE.BoxGeometry(18.5, 0.25, 12.2),
     new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 })
@@ -314,13 +313,12 @@
   const glassMat = new THREE.MeshPhysicalMaterial({
     color: 0x93c5fd,
     transparent: true,
-    opacity: 0.24,
+    opacity: 0.22,
     roughness: 0.15,
     metalness: 0.1
   });
   const wallPostMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
 
-  // Bangun tiap ruangan + sekat kaca + furnitur
   const roomLabelEls = {};
   ROOMS.filter(r => r.id !== "ALL").forEach(r => {
     const tile = new THREE.Mesh(
@@ -331,65 +329,61 @@
     tile.receiveShadow = true;
     scene.add(tile);
 
-    // Sekat kaca tipis di sisi belakang & kiri
-    const backGlass = new THREE.Mesh(new THREE.BoxGeometry(r.w - 0.25, 1.5, 0.06), glassMat);
-    backGlass.position.set(r.x, 0.75, r.z - r.d / 2 + 0.12);
+    const backGlass = new THREE.Mesh(new THREE.BoxGeometry(r.w - 0.25, 1.45, 0.06), glassMat);
+    backGlass.position.set(r.x, 0.72, r.z - r.d / 2 + 0.12);
     scene.add(backGlass);
 
-    const leftGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.5, r.d - 0.25), glassMat);
-    leftGlass.position.set(r.x - r.w / 2 + 0.12, 0.75, r.z);
+    const leftGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.45, r.d - 0.25), glassMat);
+    leftGlass.position.set(r.x - r.w / 2 + 0.12, 0.72, r.z);
     scene.add(leftGlass);
 
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.55, 0.14), wallPostMat);
-    post.position.set(r.x - r.w / 2 + 0.12, 0.77, r.z - r.d / 2 + 0.12);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.5, 0.14), wallPostMat);
+    post.position.set(r.x - r.w / 2 + 0.12, 0.75, r.z - r.d / 2 + 0.12);
     scene.add(post);
 
     if (r.id === "NGOPI") {
-      // Meja bundar pantry seperti gambar 1
       const roundTable = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.15, 1.15, 0.12, 24),
+        new THREE.CylinderGeometry(1.15, 1.15, 0.1, 24),
         new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
       );
-      roundTable.position.set(r.x, 0.72, r.z);
+      roundTable.position.set(r.x, 0.68, r.z);
       roundTable.castShadow = true;
       scene.add(roundTable);
       const leg = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.14, 0.22, 0.65, 16),
+        new THREE.CylinderGeometry(0.14, 0.22, 0.62, 16),
         new THREE.MeshStandardMaterial({ color: 0x64748b })
       );
-      leg.position.set(r.x, 0.35, r.z);
+      leg.position.set(r.x, 0.34, r.z);
       scene.add(leg);
     } else if (r.id === "OLAHRAGA") {
-      // Meja pingpong hijau seperti gambar 2
       const pingpong = new THREE.Mesh(
         new THREE.BoxGeometry(2.6, 0.1, 1.4),
         new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.5 })
       );
-      pingpong.position.set(r.x, 0.72, r.z);
+      pingpong.position.set(r.x, 0.68, r.z);
       pingpong.castShadow = true;
       scene.add(pingpong);
       const net = new THREE.Mesh(
-        new THREE.BoxGeometry(0.05, 0.22, 1.44),
+        new THREE.BoxGeometry(0.05, 0.2, 1.44),
         new THREE.MeshStandardMaterial({ color: 0xf8fafc })
       );
-      net.position.set(r.x, 0.86, r.z);
+      net.position.set(r.x, 0.82, r.z);
       scene.add(net);
     } else {
-      // Meja kerja + monitor
       [-1.1, 1.1].forEach(ox => {
         const desk = new THREE.Mesh(
-          new THREE.BoxGeometry(1.5, 0.1, 0.75),
+          new THREE.BoxGeometry(1.5, 0.09, 0.72),
           new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5 })
         );
-        desk.position.set(r.x + ox, 0.68, r.z - 1.1);
+        desk.position.set(r.x + ox, 0.65, r.z - 1.15);
         desk.castShadow = true;
         scene.add(desk);
 
         const mon = new THREE.Mesh(
-          new THREE.BoxGeometry(0.68, 0.42, 0.06),
+          new THREE.BoxGeometry(0.66, 0.4, 0.06),
           new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.35 })
         );
-        mon.position.set(r.x + ox, 0.98, r.z - 1.25);
+        mon.position.set(r.x + ox, 0.94, r.z - 1.3);
         scene.add(mon);
       });
     }
@@ -398,46 +392,147 @@
     tag.className = "room-tag-3d";
     tag.textContent = r.label;
     labelsLayer.appendChild(tag);
-    roomLabelEls[r.id] = { el: tag, pos: new THREE.Vector3(r.x, 2.0, r.z - r.d / 2 + 0.3) };
+    roomLabelEls[r.id] = { el: tag, pos: new THREE.Vector3(r.x, 1.9, r.z - r.d / 2 + 0.3) };
   });
 
-  // Buat karakter boneka 3D + label nama & balon percakapan
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.6 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+  // Bangun figurin boneka 3D dengan kepala berambut, fitur wajah, baju, lengan & kaki
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4c7a1, roughness: 0.55 });
+  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 });
+  const cheekMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.6 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
 
-  const actors = PEOPLE_CFG.map((cfg, i) => {
+  function createFigurine(cfg) {
     const group = new THREE.Group();
     group.position.set(cfg.x, 0.06, cfg.z);
 
-    const torso = new THREE.Mesh(
-      new THREE.BoxGeometry(0.52, 0.65, 0.34),
-      new THREE.MeshStandardMaterial({ color: cfg.shirt, roughness: 0.5 })
-    );
-    torso.position.y = 0.68;
+    const shirtMat = new THREE.MeshStandardMaterial({ color: cfg.shirt, roughness: 0.45 });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: cfg.pants, roughness: 0.65 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: cfg.hair, roughness: 0.55 });
+
+    // Kaki kiri & kanan + sepatu
+    const legL = new THREE.Group();
+    legL.position.set(-0.12, 0.42, 0);
+    const legLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.16), pantsMat);
+    legLMesh.position.y = -0.17;
+    legLMesh.castShadow = true;
+    const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.08, 0.22), shoeMat);
+    shoeL.position.set(0, -0.36, 0.03);
+    legL.add(legLMesh, shoeL);
+    group.add(legL);
+
+    const legR = new THREE.Group();
+    legR.position.set(0.12, 0.42, 0);
+    const legRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.16), pantsMat);
+    legRMesh.position.y = -0.17;
+    legRMesh.castShadow = true;
+    const shoeR = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.08, 0.22), shoeMat);
+    shoeR.position.set(0, -0.36, 0.03);
+    legR.add(legRMesh, shoeR);
+    group.add(legR);
+
+    // Badan boneka (agak membulat/ramping seperti figurine chibi)
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.46, 16), shirtMat);
+    torso.position.y = 0.65;
     torso.castShadow = true;
     group.add(torso);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), skinMat);
-    head.position.y = 1.26;
+    // Bahu/kerah
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.08, 16), shirtMat);
+    collar.position.y = 0.89;
+    group.add(collar);
+
+    // Lengan kiri & kanan + tangan kulit
+    const armL = new THREE.Group();
+    armL.position.set(-0.26, 0.82, 0);
+    const armLMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.32, 12), shirtMat);
+    armLMesh.position.y = -0.15;
+    const handL = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), skinMat);
+    handL.position.y = -0.32;
+    armL.add(armLMesh, handL);
+    group.add(armL);
+
+    const armR = new THREE.Group();
+    armR.position.set(0.26, 0.82, 0);
+    const armRMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.32, 12), shirtMat);
+    armRMesh.position.y = -0.15;
+    const handR = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), skinMat);
+    handR.position.y = -0.32;
+    armR.add(armRMesh, handR);
+    group.add(armR);
+
+    // Kepala boneka + detail wajah & rambut (menghadap +Z)
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 1.16, 0);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 20), skinMat);
+    head.scale.set(1.02, 0.96, 0.98);
     head.castShadow = true;
-    group.add(head);
+    headGroup.add(head);
 
-    const cap = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.29, 0.29, 0.14, 16),
-      new THREE.MeshStandardMaterial({ color: cfg.cap, roughness: 0.5 })
+    // Mata kiri & kanan di sisi depan (+Z)
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), eyeMat);
+    eyeL.position.set(-0.085, -0.01, 0.245);
+    const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), eyeMat);
+    eyeR.position.set(0.085, -0.01, 0.245);
+
+    // Pipi merona tipis
+    const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), cheekMat);
+    cheekL.position.set(-0.135, -0.06, 0.21);
+    const cheekR = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), cheekMat);
+    cheekR.position.set(0.135, -0.06, 0.21);
+
+    headGroup.add(eyeL, eyeR, cheekL, cheekR);
+
+    // Gaya rambut sesuai karakter
+    const hairCap = new THREE.Mesh(
+      new THREE.SphereGeometry(0.285, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.58),
+      hairMat
     );
-    cap.position.y = 1.45;
-    group.add(cap);
+    hairCap.position.set(0, 0.02, -0.01);
+    hairCap.rotation.x = -0.12;
+    hairCap.castShadow = true;
+    headGroup.add(hairCap);
 
-    const legL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.38, 0.2), pantsMat);
-    legL.position.set(-0.14, 0.19, 0);
-    group.add(legL);
+    // Poni depan tipis agar tidak menutupi mata
+    const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.07, 0.1), hairMat);
+    bangs.position.set(0, 0.13, 0.21);
+    bangs.rotation.x = 0.2;
+    headGroup.add(bangs);
 
-    const legR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.38, 0.2), pantsMat);
-    legR.position.set(0.14, 0.19, 0);
-    group.add(legR);
+    if (cfg.hairStyle === "bun") {
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), hairMat);
+      bun.position.set(0, 0.26, -0.16);
+      headGroup.add(bun);
+    } else if (cfg.hairStyle === "bob") {
+      const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.26), hairMat);
+      sideL.position.set(-0.24, -0.04, -0.02);
+      const sideR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.26), hairMat);
+      sideR.position.set(0.24, -0.04, -0.02);
+      const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.25, 0.12), hairMat);
+      backHair.position.set(0, -0.04, -0.2);
+      headGroup.add(sideL, sideR, backHair);
+    } else if (cfg.hairStyle === "spiky") {
+      for (let s = -1; s <= 1; s++) {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.16, 8), hairMat);
+        spike.position.set(s * 0.11, 0.31, 0.02);
+        spike.rotation.z = -s * 0.22;
+        headGroup.add(spike);
+      }
+    } else if (cfg.hairStyle === "side") {
+      const tuft = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.22), hairMat);
+      tuft.position.set(0.08, 0.24, 0.05);
+      tuft.rotation.z = -0.25;
+      headGroup.add(tuft);
+    }
 
+    group.add(headGroup);
     scene.add(group);
+
+    return { group, legL, legR, armL, armR, headGroup };
+  }
+
+  const actors = PEOPLE_CFG.map((cfg, i) => {
+    const rig = createFigurine(cfg);
 
     const wrap = document.createElement("div");
     wrap.className = "char-label-wrap";
@@ -454,10 +549,8 @@
 
     return {
       ...cfg,
+      ...rig,
       id: i,
-      group,
-      legL,
-      legR,
       homeX: cfg.x,
       homeZ: cfg.z,
       targetX: cfg.x,
@@ -576,7 +669,7 @@
     ).join("");
 
     document.getElementById("clockSub").textContent =
-      `3D Studio · ${liveState.last_run_log || "Sinkron #" + syncCount}`;
+      `3D Figurine · ${liveState.last_run_log || "Sinkron #" + syncCount}`;
   }
 
   async function syncJson() {
@@ -598,7 +691,6 @@
     }
   }
 
-  // Pan & zoom sentuhan jari di kanvas 3D
   let isDrag = false, prevPos = { x: 0, y: 0 };
   container.addEventListener("pointerdown", e => { isDrag = true; prevPos = { x: e.clientX, y: e.clientY }; });
   window.addEventListener("pointermove", e => {
@@ -703,12 +795,19 @@
         a.group.position.x += (dx / dist) * 2.2 * dt;
         a.group.position.z += (dz / dist) * 2.2 * dt;
         a.group.rotation.y = Math.atan2(dx, dz);
-        a.legL.rotation.x = Math.sin(t * 10 + a.id) * 0.55;
-        a.legR.rotation.x = -Math.sin(t * 10 + a.id) * 0.55;
+        a.group.position.y = 0.06 + Math.abs(Math.sin(t * 10 + a.id)) * 0.04;
+        a.legL.rotation.x = Math.sin(t * 10 + a.id) * 0.6;
+        a.legR.rotation.x = -Math.sin(t * 10 + a.id) * 0.6;
+        a.armL.rotation.x = -Math.sin(t * 10 + a.id) * 0.45;
+        a.armR.rotation.x = Math.sin(t * 10 + a.id) * 0.45;
       } else {
         a.walking = false;
+        a.group.position.y = 0.06;
         a.legL.rotation.x = 0;
         a.legR.rotation.x = 0;
+        a.armL.rotation.x = Math.sin(t * 12 + a.id) * 0.12;
+        a.armR.rotation.x = -Math.sin(t * 12 + a.id) * 0.12;
+        a.headGroup.rotation.y = Math.sin(t * 1.4 + a.id) * 0.18;
         if (!isRestMode && a.coord && Math.hypot(a.group.position.x - a.homeX, a.group.position.z - a.homeZ) > 0.2 && Math.sin(t * 0.6) < -0.92) {
           a.targetX = a.homeX; a.targetZ = a.homeZ; a.walking = true;
         }
@@ -721,7 +820,7 @@
         a.bubbleEl.textContent = pool[Math.floor((t + a.id) % pool.length)];
       }
 
-      const sp = projectToScreen(new THREE.Vector3(a.group.position.x, 1.85, a.group.position.z));
+      const sp = projectToScreen(new THREE.Vector3(a.group.position.x, 1.72, a.group.position.z));
       a.wrapEl.style.left = sp.x + "px";
       a.wrapEl.style.top = sp.y + "px";
       a.wrapEl.style.display = sp.visible ? "flex" : "none";
