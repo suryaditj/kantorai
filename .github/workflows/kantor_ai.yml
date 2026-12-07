@@ -1,0 +1,55 @@
+name: Kantor AI Clipper Gaming
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+    - cron: "0 7 * * *"
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-kantor-ai:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install tools & dependencies
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y ffmpeg
+          pip install --upgrade pip
+          pip install yt-dlp edge-tts
+
+      - name: Run manager.py
+        env:
+          GARINC_BASE_URL: "https://garinc.my.id/v1"
+          GARINC_API_KEY: "${{ secrets.GARINC_API_KEY }}"
+          AI_MODEL: "gpt-6.1-luna"
+          STATE_FILE: "state.json"
+          DEFAULT_PRIVACY: "private"
+          YT_CLIENT_ID: "${{ secrets.YT_CLIENT_ID }}"
+          YT_CLIENT_SECRET: "${{ secrets.YT_CLIENT_SECRET }}"
+          YT_REFRESH_TOKEN: "${{ secrets.YT_REFRESH_TOKEN }}"
+          TIKTOK_SESSION_ID: "${{ secrets.TIKTOK_SESSION_ID }}"
+        run: python manager.py
+
+      - name: Commit updated state.json
+        run: |
+          git config user.name "kantor-ai-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state.json
+          if [ -d "output" ]; then
+            git add -f output/*.mp3 2>/dev/null || true
+          fi
+          if ! git diff --staged --quiet; then
+            git commit -m "Update state.json from Kantor AI"
+            git push
+          fi
