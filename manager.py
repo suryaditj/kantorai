@@ -2,6 +2,7 @@ import datetime
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -155,7 +156,7 @@ def call_luna_once(state: Dict[str, Any]) -> Dict[str, Any]:
     payload = {
         "model": MODEL_NAME,
         "temperature": 0.7,
-        "max_tokens": 350,
+        "max_tokens": 400,
         "messages": [
             {
                 "role": "system",
@@ -163,7 +164,8 @@ def call_luna_once(state: Dict[str, Any]) -> Dict[str, Any]:
                     "Kamu adalah General Manager tim AI Clipper Gaming (YouTube Shorts & TikTok). "
                     "Balas HANYA dalam JSON valid tanpa markdown dengan kunci: "
                     '{"title":"...","hook":"...","intro_vo":"...","source_window":"...","gm_note":"..."}. '
-                    "Bahasa Indonesia santai, tajam, cocok untuk klip gaming 60-90 detik."
+                    "Bahasa Indonesia santai, tajam, cocok untuk klip gaming 60-90 detik. "
+                    "Jawab singkat, tiap nilai maksimal 1-2 kalimat."
                 ),
             },
             {
@@ -172,38 +174,42 @@ def call_luna_once(state: Dict[str, Any]) -> Dict[str, Any]:
             },
         ],
     }
+    body = json.dumps(payload).encode("utf-8")
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}",
+        "User-Agent": "KantorAIClipper/1.0",
+    }
 
-    req = urllib.request.Request(
-        endpoint,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-            "User-Agent": "KantorAIClipper/1.0",
-        },
-        method="POST",
-    )
+    last_reason = "gagal panggil API"
+    for attempt in range(1, 4):
+        req = urllib.request.Request(endpoint, data=body, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                raw_body = resp.read().decode("utf-8", errors="replace")
+                parsed = json.loads(raw_body)
+                content = (
+                    parsed.get("choices", [{}])[0]
+                    .get("message", {})
+                    .get("content", "")
+                )
+                if not content:
+                    last_reason = "Respons API kosong tanpa content"
+                else:
+                    draft = _extract_json_object(content)
+                    return {"ok": True, "draft": draft}
+        except urllib.error.HTTPError as e:
+            err_detail = e.read().decode("utf-8", errors="replace")[:130].replace("\n", " ")
+            last_reason = f"HTTP {e.code} ({MODEL_NAME}): {err_detail}"
+            if e.code in (400, 401, 403, 404):
+                break  # salah konfigurasi, tidak perlu coba ulang
+        except urllib.error.URLError as e:
+            last_reason = f"Koneksi gagal: {e.reason}"
+        except Exception as e:
+            last_reason = f"Percobaan {attempt}: {str(e)[:100]}"
+        time.sleep(3)
 
-    try:
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            raw_body = resp.read().decode("utf-8", errors="replace")
-            parsed = json.loads(raw_body)
-            content = (
-                parsed.get("choices", [{}])[0]
-                .get("message", {})
-                .get("content", "")
-            )
-            if not content:
-                return {"ok": False, "reason": "Respons API kosong tanpa content"}
-            draft = _extract_json_object(content)
-            return {"ok": True, "draft": draft}
-    except urllib.error.HTTPError as e:
-        err_detail = e.read().decode("utf-8", errors="replace")[:130].replace("\n", " ")
-        return {"ok": False, "reason": f"HTTP {e.code} ({MODEL_NAME}): {err_detail}"}
-    except urllib.error.URLError as e:
-        return {"ok": False, "reason": f"Koneksi gagal: {e.reason}"}
-    except Exception as e:
-        return {"ok": False, "reason": f"Parse/error: {str(e)[:110]}"}
+    return {"ok": False, "reason": last_reason}
 
 
 def main() -> None:
