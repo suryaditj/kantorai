@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T18:43:38+07:00",
+  "updated_at": "2026-12-07T18:48:47+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6-luna",
   "batch_calls_today": 0,
@@ -60,7 +60,7 @@
       "status": "Selesai"
     }
   ],
-  "last_run_log": "Fallback template (gpt-6-luna): Parse/error: The read operation timed out",
+  "last_run_log": "Fallback template (gpt-6-luna): Error: Unterminated string starting at: line 1 column 726 (char 725)",
   "last_output": {
     "final_video": "output/final_916_short.mp4",
     "voiceover": "output/intro_vo.mp3",
