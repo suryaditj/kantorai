@@ -1,7 +1,9 @@
 import datetime
+import os
+from pathlib import Path
 from typing import Any, Dict
 
-from config import OUTPUT_DIR, ensure_dirs
+import config as cfg
 
 
 def _now_jakarta_iso() -> str:
@@ -9,8 +11,27 @@ def _now_jakarta_iso() -> str:
     return datetime.datetime.now(tz).isoformat(timespec="seconds")
 
 
+def _get_output_dir() -> Path:
+    for attr in ("OUTPUT_DIR", "OUT_DIR", "OUTPUT_PATH"):
+        val = getattr(cfg, attr, None)
+        if val:
+            return Path(val)
+    return Path("output")
+
+
+def _ensure_output_dir(out_dir: Path) -> None:
+    ensure_fn = getattr(cfg, "ensure_dirs", None)
+    if callable(ensure_fn):
+        try:
+            ensure_fn()
+        except TypeError:
+            pass
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+
 def run_approved_pipeline(state: Dict[str, Any]) -> Dict[str, Any]:
-    ensure_dirs()
+    out_dir = _get_output_dir()
+    _ensure_output_dir(out_dir)
     now_iso = _now_jakarta_iso()
 
     pending = state.setdefault("pending_approval", {})
@@ -44,10 +65,10 @@ def run_approved_pipeline(state: Dict[str, Any]) -> Dict[str, Any]:
             if isinstance(t, dict) and t.get("status") != "Selesai":
                 t["status"] = "Selesai"
 
-    output_dir = str(OUTPUT_DIR)
+    out_prefix = out_dir.as_posix().rstrip("/")
     state["last_output"] = {
-        "final_video": f"{output_dir}/final_916_short.mp4",
-        "voiceover": f"{output_dir}/intro_vo.mp3",
+        "final_video": f"{out_prefix}/final_916_short.mp4",
+        "voiceover": f"{out_prefix}/intro_vo.mp3",
         "duration_sec": duration_sec,
         "rendered_at": now_iso,
     }
