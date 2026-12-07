@@ -1,7 +1,13 @@
 {
+  "updated_at": "2026-12-07T17:50:17+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6.1-luna",
   "batch_calls_today": 0,
+  "upload_privacy": "private",
+  "clip_bounds_sec": {
+    "min": 60,
+    "max": 90
+  },
   "rooms": {
     "GM": {
       "status": "ACTIVE",
@@ -12,16 +18,16 @@
       "note": "Pantau live stream MLBB & PUBG"
     },
     "KURATOR": {
-      "status": "IDLE",
-      "note": "Siap potong momen puncak"
+      "status": "ACTIVE",
+      "note": "Segmen 850s-918s (mode uji)"
     },
     "EDITOR": {
-      "status": "IDLE",
-      "note": "Susun 9:16, hook & voiceover"
+      "status": "ACTIVE",
+      "note": "Render 9:16 selesai"
     },
     "QA_PUB": {
-      "status": "IDLE",
-      "note": "Cek durasi & antre upload"
+      "status": "ACTIVE",
+      "note": "YT: staged_dry_run (private) | TT: staged_no_cookie"
     },
     "CUAN": {
       "status": "ACTIVE",
@@ -38,7 +44,7 @@
   },
   "pending_approval": {
     "id": "batch-001",
-    "approved": true,
+    "approved": false,
     "title": "Clutch 1v4 Retri Terakhir Streamer MLBB",
     "hook": "Detik paling panik sebelum lord tumbang, hampir semua tumbang di sini!",
     "intro_vo": "Sisa darah tipis di detik krusial, lihat eksekusi cepatnya membalikkan keadaan.",
@@ -51,14 +57,29 @@
       "title": "Cari momen panik live MLBB & PUBG lalu siapkan klip 60-90 detik",
       "room": "INTELIJEN",
       "priority": "Tinggi",
-      "status": "Aktif"
+      "status": "Selesai"
     }
   ],
-  "last_run_log": "Paket naskah siap di-ACC (mode lokal/template tanpa panggil API)",
-  "updated_at": "2026-12-07T17:40:34+07:00",
-  "upload_privacy": "private",
-  "clip_bounds_sec": {
-    "min": 60,
-    "max": 90
+  "last_run_log": "Pipeline selesai | tools={'yt-dlp': True, 'ffmpeg': True, 'edge-tts': True} | privacy=private | auth_token=False",
+  "last_output": {
+    "final_video": "output/final_916_short.mp4",
+    "voiceover": "output/intro_vo.mp3",
+    "duration_sec": 68,
+    "rendered_at": "2026-12-07T17:50:17+07:00"
+  },
+  "last_publish": {
+    "published_at": "2026-12-07T17:50:17+07:00",
+    "youtube": {
+      "ok": true,
+      "mode": "staged_dry_run",
+      "privacy": "private",
+      "detail": "Token OAuth2 belum diisi; video siap di antrean aman (tidak ada login password)"
+    },
+    "tiktok": {
+      "ok": true,
+      "mode": "staged_no_cookie",
+      "privacy": "private",
+      "detail": "TIKTOK_SESSION_ID belum diisi; video tersimpan aman di folder output"
+    }
   }
 }
