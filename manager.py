@@ -17,6 +17,15 @@ def now_jakarta_iso() -> str:
     return datetime.datetime.now(tz).isoformat(timespec="seconds")
 
 
+def _clean_url(raw: str) -> str:
+    cleaned = str(raw or "").strip()
+    while cleaned and cleaned[0] in "[ '\"`":
+        cleaned = cleaned[1:].strip()
+    while cleaned and cleaned[-1] in "] '\"`":
+        cleaned = cleaned[:-1].strip()
+    return cleaned
+
+
 def _get_state_file() -> Path:
     for attr in ("STATE_FILE", "STATE_PATH", "JSON_STATE_FILE"):
         val = getattr(cfg, attr, None)
@@ -26,13 +35,15 @@ def _get_state_file() -> Path:
 
 
 def _get_base_url() -> str:
-    env_url = (os.getenv("GARINC_BASE_URL") or "").strip()
-    if env_url:
+    env_url = _clean_url(os.getenv("GARINC_BASE_URL") or "")
+    if env_url.startswith("http"):
         return env_url
     for attr in ("GARINC_BASE_URL", "BASE_URL", "API_BASE_URL", "OPENAI_BASE_URL"):
         val = getattr(cfg, attr, None)
-        if isinstance(val, str) and val.strip():
-            return val.strip()
+        if isinstance(val, str):
+            cleaned_val = _clean_url(val)
+            if cleaned_val.startswith("http"):
+                return cleaned_val
     return "https://garinc.my.id/v1"
 
 
@@ -115,7 +126,7 @@ def _extract_json_object(text: str) -> Dict[str, Any]:
 
 
 def call_luna_once(state: Dict[str, Any]) -> Dict[str, Any]:
-    api_key = (os.getenv("GARINC_API_KEY") or "").strip()
+    api_key = _clean_url(os.getenv("GARINC_API_KEY") or "")
     if not api_key:
         return {
             "ok": False,
