@@ -5,6 +5,7 @@ import subprocess
 import urllib.error
 import urllib.request
 
+from clip_worker import execute_clip_batch
 from config import (
     AI_MODEL,
     DEFAULT_PRIVACY,
@@ -17,6 +18,7 @@ from config import (
     YT_REFRESH_TOKEN,
     now_wib_iso,
 )
+from publisher import publish_from_state
 
 
 def default_state() -> dict:
@@ -130,7 +132,7 @@ def call_luna_once(context_note: str) -> dict | None:
         return None
 
 
-def run_worker_pipeline(state: dict) -> str:
+def run_approved_pipeline(state: dict) -> str:
     tools = {
         "yt-dlp": shutil.which("yt-dlp") is not None,
         "ffmpeg": shutil.which("ffmpeg") is not None,
@@ -138,25 +140,8 @@ def run_worker_pipeline(state: dict) -> str:
     }
     has_auth = bool(YT_REFRESH_TOKEN or TIKTOK_SESSION_ID)
 
-    # Jika ada edge-tts dan belum ada file intro, buat file audio narator lokal gratis
-    os.makedirs("output", exist_ok=True)
-    vo_text = state["pending_approval"].get("intro_vo", "")
-    vo_path = os.path.join("output", "intro_vo.mp3")
-    if tools["edge-tts"] and vo_text:
-        subprocess.run(
-            ["edge-tts", "--voice", "id-ID-ArdiNeural", "--text", vo_text, "--write-media", vo_path],
-            check=False,
-            timeout=30,
-        )
-
-    state["rooms"]["KURATOR"]["status"] = "ACTIVE"
-    state["rooms"]["KURATOR"]["note"] = f"Potong {state['pending_approval'].get('source_window', 'klip')}"
-    state["rooms"]["EDITOR"]["status"] = "ACTIVE"
-    state["rooms"]["EDITOR"]["note"] = "Susun hook + intro 9:16"
-    state["rooms"]["QA_PUB"]["status"] = "ACTIVE"
-    state["rooms"]["QA_PUB"]["note"] = (
-        f"Siap upload ({state['upload_privacy']}) - token aktif" if has_auth else f"Mode draft ({state['upload_privacy']})"
-    )
+    state = execute_clip_batch(state)
+    state = publish_from_state(state)
 
     for t in state.get("tasks", []):
         if t.get("status") == "Aktif":
@@ -172,11 +157,14 @@ def main() -> None:
     approval = state["pending_approval"]
 
     if approval.get("approved") is True:
-        log_msg = run_worker_pipeline(state)
+        log_msg = run_approved_pipeline(state)
         approval["approved"] = False
         state["last_run_log"] = log_msg
     else:
-        active_task = next((t.get("title") for t in state.get("tasks", []) if t.get("status") == "Aktif"), "Klip MLBB & PUBG")
+        active_task = next(
+            (t.get("title") for t in state.get("tasks", []) if t.get("status") == "Aktif"),
+            "Klip MLBB & PUBG",
+        )
         ai_plan = call_luna_once(active_task)
         if ai_plan:
             approval.update(ai_plan)
