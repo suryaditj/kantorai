@@ -6,8 +6,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List
 
+import config as cfg
 from clip_worker import run_approved_pipeline
-from config import DEFAULT_MODEL, GARINC_BASE_URL, STATE_FILE, ensure_dirs
 
 MODEL_NAME = "gpt-6-luna"
 
@@ -15,6 +15,35 @@ MODEL_NAME = "gpt-6-luna"
 def now_jakarta_iso() -> str:
     tz = datetime.timezone(datetime.timedelta(hours=7))
     return datetime.datetime.now(tz).isoformat(timespec="seconds")
+
+
+def _get_state_file() -> Path:
+    for attr in ("STATE_FILE", "STATE_PATH", "JSON_STATE_FILE"):
+        val = getattr(cfg, attr, None)
+        if val:
+            return Path(val)
+    return Path("state.json")
+
+
+def _get_base_url() -> str:
+    env_url = (os.getenv("GARINC_BASE_URL") or "").strip()
+    if env_url:
+        return env_url
+    for attr in ("GARINC_BASE_URL", "BASE_URL", "API_BASE_URL", "OPENAI_BASE_URL"):
+        val = getattr(cfg, attr, None)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return "https://garinc.my.id/v1"
+
+
+def _ensure_dirs() -> None:
+    fn = getattr(cfg, "ensure_dirs", None)
+    if callable(fn):
+        try:
+            fn()
+        except TypeError:
+            pass
+    Path("output").mkdir(parents=True, exist_ok=True)
 
 
 def load_state(path: Path) -> Dict[str, Any]:
@@ -93,7 +122,7 @@ def call_luna_once(state: Dict[str, Any]) -> Dict[str, Any]:
             "reason": "GARINC_API_KEY kosong di environment/Secrets",
         }
 
-    base_url = (os.getenv("GARINC_BASE_URL") or GARINC_BASE_URL or "[https://garinc.my.id/v1](https://garinc.my.id/v1)").rstrip("/")
+    base_url = _get_base_url().rstrip("/")
     if not base_url.endswith("/v1"):
         base_url = f"{base_url}/v1"
     endpoint = f"{base_url}/chat/completions"
@@ -150,20 +179,16 @@ def call_luna_once(state: Dict[str, Any]) -> Dict[str, Any]:
             return {"ok": True, "draft": draft}
     except urllib.error.HTTPError as e:
         err_detail = e.read().decode("utf-8", errors="replace")[:140]
-        return {"ok": False, "reason": f"HTTP {e.code} ({model_used_label(MODEL_NAME)}): {err_detail}"}
+        return {"ok": False, "reason": f"HTTP {e.code} ({MODEL_NAME}): {err_detail}"}
     except urllib.error.URLError as e:
         return {"ok": False, "reason": f"Koneksi gagal: {e.reason}"}
     except Exception as e:
         return {"ok": False, "reason": f"Parse/error: {str(e)[:120]}"}
 
 
-def model_used_label(m: str) -> str:
-    return m or DEFAULT_MODEL
-
-
 def main() -> None:
-    ensure_dirs()
-    state_path = Path(STATE_FILE)
+    _ensure_dirs()
+    state_path = _get_state_file()
     state = load_state(state_path)
 
     pending = state.get("pending_approval") or {}
