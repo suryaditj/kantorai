@@ -1,13 +1,7 @@
 {
-  "updated_at": "2026-12-07T17:40:34+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6.1-luna",
   "batch_calls_today": 0,
-  "upload_privacy": "private",
-  "clip_bounds_sec": {
-    "min": 60,
-    "max": 90
-  },
   "rooms": {
     "GM": {
       "status": "ACTIVE",
@@ -44,7 +38,7 @@
   },
   "pending_approval": {
     "id": "batch-001",
-    "approved": false,
+    "approved": true,
     "title": "Clutch 1v4 Retri Terakhir Streamer MLBB",
     "hook": "Detik paling panik sebelum lord tumbang, hampir semua tumbang di sini!",
     "intro_vo": "Sisa darah tipis di detik krusial, lihat eksekusi cepatnya membalikkan keadaan.",
@@ -60,5 +54,11 @@
       "status": "Aktif"
     }
   ],
-  "last_run_log": "Paket naskah siap di-ACC (mode lokal/template tanpa panggil API)"
+  "last_run_log": "Paket naskah siap di-ACC (mode lokal/template tanpa panggil API)",
+  "updated_at": "2026-12-07T17:40:34+07:00",
+  "upload_privacy": "private",
+  "clip_bounds_sec": {
+    "min": 60,
+    "max": 90
+  }
 }
