@@ -7,7 +7,7 @@
   <style>
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+      -webkit-tap-highlight-color: rgba(129, 140, 248, 0.35);
       user-select: none;
     }
     html, body {
@@ -30,42 +30,80 @@
       background: #0f1526;
     }
     .top-bar {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 12px 6px;
+      padding: 10px 12px 8px;
       background: #121a30;
       border-bottom: 1px solid rgba(255,255,255,0.08);
-      z-index: 10;
+      z-index: 30;
     }
-    .brand-title { font-size: 14px; font-weight: 700; line-height: 1.2; }
-    .brand-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
-    .top-actions { display: flex; gap: 6px; align-items: center; }
-    .sync-btn {
-      border: 1px solid rgba(129, 140, 248, 0.35);
-      background: rgba(49, 46, 129, 0.45);
-      color: #e0e7ff;
-      padding: 6px 9px;
-      border-radius: 999px;
+    .brand-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
       font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-actions {
+      position: relative;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 35;
+    }
+    .sync-btn {
+      position: relative;
+      z-index: 40;
+      border: 1px solid rgba(129, 140, 248, 0.55);
+      background: #312e81;
+      color: #ffffff;
+      min-height: 34px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      touch-action: manipulation;
+    }
+    .sync-btn:active {
+      transform: scale(0.97);
+      background: #4338ca;
     }
     .mode-btn {
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      background: rgba(120, 53, 15, 0.45);
+      position: relative;
+      z-index: 40;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: #78350f;
       color: #fde68a;
-      padding: 6px 10px;
+      min-height: 34px;
+      padding: 7px 10px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      touch-action: manipulation;
     }
     .mode-btn.resting {
-      background: rgba(30, 64, 175, 0.55);
-      border-color: rgba(147, 197, 253, 0.45);
+      background: #1e3a8a;
+      border-color: rgba(147, 197, 253, 0.55);
       color: #dbeafe;
     }
     .room-strip {
@@ -76,7 +114,7 @@
       background: #10172b;
       border-bottom: 1px solid rgba(255,255,255,0.06);
       scrollbar-width: none;
-      z-index: 10;
+      z-index: 20;
     }
     .room-strip::-webkit-scrollbar { display: none; }
     .room-chip {
@@ -100,6 +138,7 @@
       flex: 1;
       min-height: 0;
       overflow: hidden;
+      z-index: 10;
     }
     .page-panel {
       display: none;
@@ -124,8 +163,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      backdrop-filter: blur(6px);
-      z-index: 6;
+      z-index: 15;
     }
     .room-focus-card.show { display: flex; }
     .focus-name { font-size: 12px; font-weight: 700; color: #e0e7ff; }
@@ -148,7 +186,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      z-index: 6;
+      z-index: 15;
     }
     .zoom-btn {
       width: 34px;
@@ -174,7 +212,7 @@
       flex-wrap: wrap;
       gap: 6px 10px;
       font-size: 11px;
-      z-index: 6;
+      z-index: 15;
     }
     .st-item { display: inline-flex; align-items: center; gap: 4px; color: #cbd5e1; }
     .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
@@ -198,6 +236,7 @@
       font-size: 13px;
       margin-bottom: 10px;
       font-family: inherit;
+      user-select: text;
     }
     textarea { min-height: 70px; resize: vertical; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -258,7 +297,7 @@
       grid-template-columns: repeat(3, 1fr);
       background: #121a30;
       border-top: 1px solid rgba(255,255,255,0.1);
-      z-index: 12;
+      z-index: 30;
     }
     .nav-btn {
       background: transparent;
@@ -279,13 +318,13 @@
 <body>
 <div class="app-shell">
   <div class="top-bar">
-    <div>
+    <div class="brand-wrap">
       <div class="brand-title">Kantor AI Clipper Gaming</div>
       <div class="brand-sub" id="clockSub">Menghubungkan state.json...</div>
     </div>
     <div class="top-actions">
-      <button class="sync-btn" id="syncJsonBtn">↻ JSON</button>
-      <button class="mode-btn" id="modeToggleBtn">☕ Mode Istirahat</button>
+      <button type="button" class="sync-btn" id="syncJsonBtn">↻ JSON</button>
+      <button type="button" class="mode-btn" id="modeToggleBtn">☕ Istirahat</button>
     </div>
   </div>
 
@@ -298,15 +337,15 @@
           <div class="focus-name" id="focusRoomTitle">Ruangan</div>
           <div class="focus-desc" id="focusRoomDesc">Detail ruangan</div>
         </div>
-        <button class="reset-zoom-btn" id="resetZoomBtn">↩ Semua Ruang</button>
+        <button type="button" class="reset-zoom-btn" id="resetZoomBtn">↩ Semua Ruang</button>
       </div>
 
       <canvas id="officeCanvas"></canvas>
 
       <div class="zoom-controls">
-        <button class="zoom-btn" id="zoomInBtn">+</button>
-        <button class="zoom-btn" id="zoomOutBtn">-</button>
-        <button class="zoom-btn" id="zoomResetBtn">⌂</button>
+        <button type="button" class="zoom-btn" id="zoomInBtn">+</button>
+        <button type="button" class="zoom-btn" id="zoomOutBtn">-</button>
+        <button type="button" class="zoom-btn" id="zoomResetBtn">⌂</button>
       </div>
 
       <div class="status-bar" id="statusBar"></div>
@@ -337,7 +376,7 @@
             </select>
           </div>
         </div>
-        <button class="primary-btn" id="sendTaskBtn">Kirim Tugas ke Tim</button>
+        <button type="button" class="primary-btn" id="sendTaskBtn">Kirim Tugas ke Tim</button>
       </div>
 
       <div class="card">
@@ -352,8 +391,8 @@
         <div class="chat-box">
           <div class="chat-sender">General Manager · <span id="aiModelBadge">gpt-6.1-luna</span></div>
           <div class="chat-text" id="approvalBody">Memuat draf naskah dari state.json...</div>
-          <button class="acc-btn" id="accScriptBtn">✅ ACC Naskah & Jalankan Tim</button>
-          <button class="ghost-btn" id="downloadJsonBtn">💾 Unduh state.json</button>
+          <button type="button" class="acc-btn" id="accScriptBtn">✅ ACC Naskah & Jalankan Tim</button>
+          <button type="button" class="ghost-btn" id="downloadJsonBtn">💾 Unduh state.json</button>
           <div class="task-meta" id="accStatusText">Status: Menunggu persetujuan kamu</div>
         </div>
       </div>
@@ -366,9 +405,9 @@
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-page="kantor"><span>🏢</span><span>Kantor</span></button>
-    <button class="nav-btn" data-page="tugas"><span>📋</span><span>Tugas</span></button>
-    <button class="nav-btn" data-page="inbox"><span>💬</span><span>Inbox</span></button>
+    <button type="button" class="nav-btn active" data-page="kantor"><span>🏢</span><span>Kantor</span></button>
+    <button type="button" class="nav-btn" data-page="tugas"><span>📋</span><span>Tugas</span></button>
+    <button type="button" class="nav-btn" data-page="inbox"><span>💬</span><span>Inbox</span></button>
   </nav>
 </div>
 
@@ -482,15 +521,18 @@
   let dragMoved = false;
   let lastPointer = { x: 0, y: 0 };
   let pulsePacket = 0;
+  let syncCounter = 0;
 
   const canvas = document.getElementById("officeCanvas");
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas ? canvas.getContext("2d") : null;
 
   function buildRoomStrip() {
     const strip = document.getElementById("roomStrip");
+    if (!strip) return;
     strip.innerHTML = "";
     ROOMS.forEach(r => {
       const btn = document.createElement("button");
+      btn.type = "button";
       btn.className = "room-chip" + (r.id === selectedRoom ? " active" : "");
       btn.textContent = r.label;
       btn.onclick = () => focusRoom(r.id);
@@ -502,6 +544,7 @@
     selectedRoom = roomId;
     buildRoomStrip();
     const card = document.getElementById("roomFocusCard");
+    if (!card) return;
     if (roomId === "ALL") {
       card.classList.remove("show");
       camZoom = 1.0;
@@ -524,9 +567,16 @@
     isRestMode = rest;
     liveState.office_mode = rest ? "REST" : "WORK";
     const btn = document.getElementById("modeToggleBtn");
+    if (btn) {
+      if (isRestMode) {
+        btn.textContent = "💼 Kerja";
+        btn.classList.add("resting");
+      } else {
+        btn.textContent = "☕ Istirahat";
+        btn.classList.remove("resting");
+      }
+    }
     if (isRestMode) {
-      btn.textContent = "💼 Jam Kerja";
-      btn.classList.add("resting");
       let lIdx = 0, gIdx = 0;
       staff.forEach(p => {
         if (!p.canRestWalk) return;
@@ -545,8 +595,6 @@
         }
       });
     } else {
-      btn.textContent = "☕ Mode Istirahat";
-      btn.classList.remove("resting");
       staff.forEach(p => {
         p.restSpot = null;
         p.targetX = p.deskX;
@@ -566,44 +614,62 @@
       else kerja++;
     });
     const bar = document.getElementById("statusBar");
+    if (!bar) return;
     bar.innerHTML =
       `<span class="st-item"><span class="dot" style="background:#38bdf8"></span>Kerja ${kerja}</span>` +
       `<span class="st-item"><span class="dot" style="background:#fbbf24"></span>Jalan ${jalan}</span>` +
-      `<span class="st-item"><span class="dot" style="background:#34d399"></span>Ngopi & Olahraga ${santai}</span>` +
+      `<span class="st-item"><span class="dot" style="background:#34d399"></span>Santai ${santai}</span>` +
       `<span class="st-item">Batch AI: ${liveState.batch_calls_today || 0}x</span>`;
   }
 
   function renderUIState() {
-    document.getElementById("aiModelBadge").textContent = liveState.ai_model || "gpt-6.1-luna";
-    const ap = liveState.pending_approval || {};
-    document.getElementById("approvalBody").innerHTML =
-      `<b>Ide:</b> ${ap.title || "-"} (${ap.source_window || "-"})<br/>` +
-      `<b>Hook:</b> ${ap.hook || "-"}<br/>` +
-      `<b>Intro VO:</b> ${ap.intro_vo || "-"}`;
+    const modelEl = document.getElementById("aiModelBadge");
+    if (modelEl) modelEl.textContent = liveState.ai_model || "gpt-6.1-luna";
 
-    document.getElementById("accStatusText").textContent = ap.approved
-      ? "Status: Sudah di-ACC (siap diproses oleh Python/GitHub)"
-      : "Status: Menunggu persetujuan kamu";
+    const ap = liveState.pending_approval || {};
+    const appBody = document.getElementById("approvalBody");
+    if (appBody) {
+      appBody.innerHTML =
+        `<b>Ide:</b> ${ap.title || "-"} (${ap.source_window || "-"})<br/>` +
+        `<b>Hook:</b> ${ap.hook || "-"}<br/>` +
+        `<b>Intro VO:</b> ${ap.intro_vo || "-"}`;
+    }
+
+    const accStatus = document.getElementById("accStatusText");
+    if (accStatus) {
+      accStatus.textContent = ap.approved
+        ? "Status: Sudah di-ACC (siap diproses oleh Python/GitHub)"
+        : "Status: Menunggu persetujuan kamu";
+    }
 
     const tEl = document.getElementById("taskList");
-    const tArr = Array.isArray(liveState.tasks) ? liveState.tasks : [];
-    tEl.innerHTML = tArr.map(t =>
-      `<div class="task-item"><div><b>${t.title}</b></div><div class="task-meta">Ruang: ${t.room || "GM"} · Prioritas: ${t.priority || "Normal"} · ${t.status || "Aktif"}</div></div>`
-    ).join("");
+    if (tEl) {
+      const tArr = Array.isArray(liveState.tasks) ? liveState.tasks : [];
+      tEl.innerHTML = tArr.map(t =>
+        `<div class="task-item"><div><b>${t.title}</b></div><div class="task-meta">Ruang: ${t.room || "GM"} · Prioritas: ${t.priority || "Normal"} · ${t.status || "Aktif"}</div></div>`
+      ).join("");
+    }
 
     const cEl = document.getElementById("chatFeed");
-    const rms = liveState.rooms || {};
-    cEl.innerHTML = Object.keys(rms).map(k =>
-      `<div class="chat-box"><div class="chat-sender">${k} · ${rms[k].status || "OK"}</div><div class="chat-text">${rms[k].note || ""}</div></div>`
-    ).join("");
+    if (cEl) {
+      const rms = liveState.rooms || {};
+      cEl.innerHTML = Object.keys(rms).map(k =>
+        `<div class="chat-box"><div class="chat-sender">${k} · ${rms[k].status || "OK"}</div><div class="chat-text">${rms[k].note || ""}</div></div>`
+      ).join("");
+    }
 
-    document.getElementById("clockSub").textContent =
-      `1 Lantai Studio · ${liveState.last_run_log || "Sinkron"}`;
+    const sub = document.getElementById("clockSub");
+    if (sub) {
+      sub.textContent = `Sinkron #${syncCounter} · ${liveState.last_run_log || "Siap"}`;
+    }
   }
 
   async function loadRemoteState() {
+    syncCounter += 1;
+    const sub = document.getElementById("clockSub");
+    if (sub) sub.textContent = `Memuat state.json (#${syncCounter})...`;
     try {
-      const res = await fetch("./state.json?_=" + Date.now(), { cache: "no-store" });
+      const res = await fetch("./state.json?t=" + Date.now(), { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       liveState = { ...liveState, ...data };
@@ -614,11 +680,12 @@
     } catch (err) {
       renderUIState();
       updateStatusBar();
-      document.getElementById("clockSub").textContent = "1 Lantai Studio · Mode Lokal (state.json belum dipublikasikan)";
+      if (sub) sub.textContent = `JSON #${syncCounter} (lokal/belum terbit): ${err.message}`;
     }
   }
 
   function resizeCanvas() {
+    if (!canvas || !ctx) return;
     const parent = canvas.parentElement;
     if (!parent) return;
     const rect = parent.getBoundingClientRect();
@@ -629,6 +696,7 @@
   }
 
   function drawRoundedRect(x, y, w, h, r) {
+    if (!ctx) return;
     const rad = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
     ctx.moveTo(x + rad, y);
@@ -640,7 +708,7 @@
   }
 
   function drawRoom(r) {
-    if (r.id === "ALL") return;
+    if (!ctx || r.id === "ALL") return;
     ctx.fillStyle = isRestMode ? "#1c192b" : r.floor;
     drawRoundedRect(r.x, r.y, r.w, r.h, 10);
     ctx.fill();
@@ -688,6 +756,7 @@
   }
 
   function drawBoneka3D(p, time) {
+    if (!ctx) return;
     const walking = p.mode === "WALK_COORD" || p.mode === "WALK_REST" || p.mode === "WALK_BACK";
     const step = walking ? Math.sin(time * 6 + p.phase) : 0;
     const bob = walking ? Math.abs(Math.cos(time * 6 + p.phase)) * 2.5 : Math.sin(time * 2 + p.phase) * 0.8;
@@ -785,10 +854,10 @@
     });
 
     if (pulsePacket > 0) pulsePacket = Math.max(0, pulsePacket - dt * 0.45);
-    updateStatusBar();
   }
 
   function renderFrame(time) {
+    if (!canvas || !ctx) return;
     const parent = canvas.parentElement;
     const w = parent ? parent.clientWidth : 400;
     const h = parent ? parent.clientHeight : 400;
@@ -827,84 +896,109 @@
     return { x: (sx - offsetX) / scaleBase, y: (sy - offsetY) / scaleBase };
   }
 
-  canvas.addEventListener("pointerdown", e => {
-    dragging = true;
-    dragMoved = false;
-    lastPointer = { x: e.clientX, y: e.clientY };
-  });
+  if (canvas) {
+    canvas.addEventListener("pointerdown", e => {
+      dragging = true;
+      dragMoved = false;
+      lastPointer = { x: e.clientX, y: e.clientY };
+    });
 
-  window.addEventListener("pointermove", e => {
-    if (!dragging) return;
-    const dx = e.clientX - lastPointer.x;
-    const dy = e.clientY - lastPointer.y;
-    if (Math.hypot(dx, dy) > 5) dragMoved = true;
-    lastPointer = { x: e.clientX, y: e.clientY };
-    const rect = canvas.getBoundingClientRect();
-    const scaleBase = Math.min(rect.width / 960, rect.height / 460) * camZoom;
-    camPanX += dx / scaleBase;
-    camPanY += dy / scaleBase;
-  });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastPointer.x;
+      const dy = e.clientY - lastPointer.y;
+      if (Math.hypot(dx, dy) > 5) dragMoved = true;
+      lastPointer = { x: e.clientX, y: e.clientY };
+      const rect = canvas.getBoundingClientRect();
+      const scaleBase = Math.min(rect.width / 960, rect.height / 460) * camZoom;
+      camPanX += dx / scaleBase;
+      camPanY += dy / scaleBase;
+    });
 
-  window.addEventListener("pointerup", e => {
-    if (!dragging) return;
-    dragging = false;
-    if (!dragMoved) {
-      const pt = screenToWorld(e.clientX, e.clientY);
-      const hit = ROOMS.find(r => r.id !== "ALL" && pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h);
-      if (hit) focusRoom(hit.id);
-    }
-  });
+    window.addEventListener("pointerup", e => {
+      if (!dragging) return;
+      dragging = false;
+      if (!dragMoved) {
+        const pt = screenToWorld(e.clientX, e.clientY);
+        const hit = ROOMS.find(r => r.id !== "ALL" && pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h);
+        if (hit) focusRoom(hit.id);
+      }
+    });
+  }
 
-  document.getElementById("syncJsonBtn").onclick = () => loadRemoteState();
-  document.getElementById("modeToggleBtn").onclick = () => setRestMode(!isRestMode);
-  document.getElementById("resetZoomBtn").onclick = () => focusRoom("ALL");
-  document.getElementById("zoomInBtn").onclick = () => { camZoom = Math.min(2.6, camZoom + 0.25); };
-  document.getElementById("zoomOutBtn").onclick = () => { camZoom = Math.max(0.75, camZoom - 0.25); };
-  document.getElementById("zoomResetBtn").onclick = () => focusRoom("ALL");
+  const syncBtn = document.getElementById("syncJsonBtn");
+  if (syncBtn) syncBtn.addEventListener("click", loadRemoteState);
+
+  const modeBtn = document.getElementById("modeToggleBtn");
+  if (modeBtn) modeBtn.addEventListener("click", () => setRestMode(!isRestMode));
+
+  const resetZoomBtn = document.getElementById("resetZoomBtn");
+  if (resetZoomBtn) resetZoomBtn.addEventListener("click", () => focusRoom("ALL"));
+
+  const zoomInBtn = document.getElementById("zoomInBtn");
+  if (zoomInBtn) zoomInBtn.addEventListener("click", () => { camZoom = Math.min(2.6, camZoom + 0.25); });
+
+  const zoomOutBtn = document.getElementById("zoomOutBtn");
+  if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => { camZoom = Math.max(0.75, camZoom - 0.25); });
+
+  const zoomResetBtn = document.getElementById("zoomResetBtn");
+  if (zoomResetBtn) zoomResetBtn.addEventListener("click", () => focusRoom("ALL"));
 
   document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.onclick = () => {
+    btn.addEventListener("click", () => {
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       const target = btn.getAttribute("data-page");
       document.querySelectorAll(".page-panel").forEach(p => p.classList.remove("active"));
-      document.getElementById("page-" + target).classList.add("active");
+      const panel = document.getElementById("page-" + target);
+      if (panel) panel.classList.add("active");
       if (target === "kantor") resizeCanvas();
-    };
+    });
   });
 
-  document.getElementById("sendTaskBtn").onclick = () => {
-    const val = document.getElementById("taskInput").value.trim();
-    if (!val) return;
-    if (!Array.isArray(liveState.tasks)) liveState.tasks = [];
-    liveState.tasks.unshift({
-      id: "task-" + Date.now(),
-      title: val,
-      room: document.getElementById("taskRoom").value,
-      priority: document.getElementById("taskPrio").value,
-      status: "Aktif"
+  const sendTaskBtn = document.getElementById("sendTaskBtn");
+  if (sendTaskBtn) {
+    sendTaskBtn.addEventListener("click", () => {
+      const input = document.getElementById("taskInput");
+      const val = input ? input.value.trim() : "";
+      if (!val) return;
+      if (!Array.isArray(liveState.tasks)) liveState.tasks = [];
+      liveState.tasks.unshift({
+        id: "task-" + Date.now(),
+        title: val,
+        room: document.getElementById("taskRoom").value,
+        priority: document.getElementById("taskPrio").value,
+        status: "Aktif"
+      });
+      input.value = "";
+      renderUIState();
     });
-    document.getElementById("taskInput").value = "";
-    renderUIState();
-  };
+  }
 
-  document.getElementById("accScriptBtn").onclick = () => {
-    pulsePacket = 1;
-    if (!liveState.pending_approval) liveState.pending_approval = {};
-    liveState.pending_approval.approved = true;
-    renderUIState();
-    document.querySelector('.nav-btn[data-page="kantor"]').click();
-  };
+  const accScriptBtn = document.getElementById("accScriptBtn");
+  if (accScriptBtn) {
+    accScriptBtn.addEventListener("click", () => {
+      pulsePacket = 1;
+      if (!liveState.pending_approval) liveState.pending_approval = {};
+      liveState.pending_approval.approved = true;
+      renderUIState();
+      const kantorTab = document.querySelector('.nav-btn[data-page="kantor"]');
+      if (kantorTab) kantorTab.click();
+    });
+  }
 
-  document.getElementById("downloadJsonBtn").onclick = () => {
-    const blob = new Blob([JSON.stringify(liveState, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "state.json";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  const downloadJsonBtn = document.getElementById("downloadJsonBtn");
+  if (downloadJsonBtn) {
+    downloadJsonBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(liveState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "state.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
 
   buildRoomStrip();
   resizeCanvas();
