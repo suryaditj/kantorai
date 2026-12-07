@@ -1,7 +1,7 @@
 {
   "updated_at": "2026-12-07T18:03:01+07:00",
   "office_mode": "WORK",
-  "ai_model": "gpt-6.1-luna",
+  "ai_model": "gpt-6-luna",
   "batch_calls_today": 0,
   "upload_privacy": "private",
   "clip_bounds_sec": {
