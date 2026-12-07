@@ -1,179 +1,204 @@
+import datetime
 import json
 import os
-import shutil
-import subprocess
 import urllib.error
 import urllib.request
+from pathlib import Path
+from typing import Any, Dict, List
 
-from clip_worker import execute_clip_batch
-from config import (
-    AI_MODEL,
-    DEFAULT_PRIVACY,
-    GARINC_API_KEY,
-    GARINC_BASE_URL,
-    MAX_CLIP_SEC,
-    MIN_CLIP_SEC,
-    STATE_FILE,
-    TIKTOK_SESSION_ID,
-    YT_REFRESH_TOKEN,
-    now_wib_iso,
-)
-from publisher import publish_from_state
+from clip_worker import run_approved_pipeline
+from config import DEFAULT_MODEL, GARINC_BASE_URL, STATE_FILE, ensure_dirs
+
+MODEL_NAME = "gpt-6-luna"
 
 
-def default_state() -> dict:
-    return {
-        "updated_at": now_wib_iso(),
-        "office_mode": "WORK",
-        "ai_model": AI_MODEL,
-        "batch_calls_today": 0,
-        "upload_privacy": DEFAULT_PRIVACY,
-        "clip_bounds_sec": {"min": MIN_CLIP_SEC, "max": MAX_CLIP_SEC},
-        "rooms": {
-            "GM": {"status": "ACTIVE", "note": "Koordinasi alur klip harian"},
-            "INTELIJEN": {"status": "ACTIVE", "note": "Pantau live stream MLBB & PUBG"},
-            "KURATOR": {"status": "IDLE", "note": "Siap potong momen puncak"},
-            "EDITOR": {"status": "IDLE", "note": "Susun 9:16, hook & voiceover"},
-            "QA_PUB": {"status": "IDLE", "note": "Cek durasi & antre upload"},
-            "CUAN": {"status": "ACTIVE", "note": "Pantau retensi & estimasi RPM"},
-            "NGOPI": {"status": "EMPTY", "note": "Lengang saat jam kerja"},
-            "OLAHRAGA": {"status": "EMPTY", "note": "Lengang saat jam kerja"},
-        },
-        "pending_approval": {
-            "id": "batch-001",
-            "approved": False,
-            "title": "Clutch 1v4 Retri Terakhir Streamer MLBB",
-            "hook": "Detik paling panik sebelum lord tumbang, hampir semua tumbang di sini!",
-            "intro_vo": "Sisa darah tipis di detik krusial, lihat eksekusi cepatnya membalikkan keadaan.",
-            "source_window": "00:14:10 - 00:15:18",
-            "source_url": "",
-        },
-        "tasks": [
-            {
-                "id": "task-1",
-                "title": "Cari momen panik live MLBB & PUBG lalu siapkan klip 60-90 detik",
-                "room": "INTELIJEN",
-                "priority": "Tinggi",
-                "status": "Aktif",
-            }
-        ],
-        "last_run_log": "Siap dijalankan",
-    }
+def now_jakarta_iso() -> str:
+    tz = datetime.timezone(datetime.timedelta(hours=7))
+    return datetime.datetime.now(tz).isoformat(timespec="seconds")
 
 
-def load_state() -> dict:
-    if not os.path.exists(STATE_FILE):
-        return default_state()
-    try:
-        with open(STATE_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        base = default_state()
-        base.update(data)
-        base["rooms"] = {**base["rooms"], **data.get("rooms", {})}
-        base["pending_approval"] = {**base["pending_approval"], **data.get("pending_approval", {})}
-        return base
-    except Exception:
-        return default_state()
+def load_state(path: Path) -> Dict[str, Any]:
+    if not path.exists():
+        return {
+            "updated_at": now_jakarta_iso(),
+            "office_mode": "WORK",
+            "ai_model": MODEL_NAME,
+            "batch_calls_today": 0,
+            "upload_privacy": "private",
+            "clip_bounds_sec": {"min": 60, "max": 90},
+            "rooms": {
+                "GM": {"status": "ACTIVE", "note": "Koordinasi alur klip harian"},
+                "INTELIJEN": {"status": "ACTIVE", "note": "Pantau live stream MLBB & PUBG"},
+                "KURATOR": {"status": "ACTIVE", "note": "Siap deteksi momen viral"},
+                "EDITOR": {"status": "ACTIVE", "note": "Siap susun format 9:16"},
+                "QA_PUB": {"status": "ACTIVE", "note": "Cek durasi & jadwal upload"},
+                "CUAN": {"status": "ACTIVE", "note": "Pantau retensi & estimasi RPM"},
+                "NGOPI": {"status": "EMPTY", "note": "Lengang saat jam kerja"},
+                "OLAHRAGA": {"status": "EMPTY", "note": "Lengang saat jam kerja"},
+            },
+            "pending_approval": {
+                "id": "batch-001",
+                "approved": False,
+                "title": "Clutch 1v4 Retri Terakhir Streamer MLBB",
+                "hook": "Detik paling panik sebelum lord tumbang, hampir semua tumbang di sini!",
+                "intro_vo": "Sisa darah tipis di detik krusial, lihat eksekusi cepatnya membalikkan keadaan.",
+                "source_window": "00:14:10 - 00:15:18",
+                "source_url": "",
+            },
+            "tasks": [
+                {
+                    "id": "task-1",
+                    "title": "Cari momen panik live MLBB & PUBG lalu siapkan klip 60-90 detik",
+                    "room": "INTELIJEN",
+                    "priority": "Tinggi",
+                    "status": "Aktif",
+                }
+            ],
+            "last_run_log": "Siap",
+        }
+    with path.open("r", encoding="utf-8") as f:
+        data = json.load(f)
+    data["ai_model"] = MODEL_NAME
+    return data
 
 
-def save_state(state: dict) -> None:
-    state["updated_at"] = now_wib_iso()
-    with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=2, ensure_ascii=False)
+def save_state(path: Path, state: Dict[str, Any]) -> None:
+    state["updated_at"] = now_jakarta_iso()
+    state["ai_model"] = MODEL_NAME
+    with path.open("w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=2)
 
 
-def call_luna_once(context_note: str) -> dict | None:
-    if not GARINC_API_KEY:
-        return None
-    url = f"{GARINC_BASE_URL}/chat/completions"
+def _extract_json_object(text: str) -> Dict[str, Any]:
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip().startswith("```"):
+            lines = lines[:-1]
+        cleaned = "\n".join(lines).strip()
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        cleaned = cleaned[start : end + 1]
+    return json.loads(cleaned)
+
+
+def call_luna_once(state: Dict[str, Any]) -> Dict[str, Any]:
+    api_key = (os.getenv("GARINC_API_KEY") or "").strip()
+    if not api_key:
+        return {
+            "ok": False,
+            "reason": "GARINC_API_KEY kosong di environment/Secrets",
+        }
+
+    base_url = (os.getenv("GARINC_BASE_URL") or GARINC_BASE_URL or "[https://garinc.my.id/v1](https://garinc.my.id/v1)").rstrip("/")
+    if not base_url.endswith("/v1"):
+        base_url = f"{base_url}/v1"
+    endpoint = f"{base_url}/chat/completions"
+
+    active_tasks: List[str] = [
+        t.get("title", "") for t in (state.get("tasks") or []) if isinstance(t, dict) and t.get("title")
+    ]
+    task_summary = "; ".join(active_tasks[:3]) or "Cari momen panik live gaming 60-90 detik"
+
     payload = {
-        "model": AI_MODEL,
-        "temperature": 0.6,
+        "model": MODEL_NAME,
+        "temperature": 0.7,
+        "max_tokens": 350,
         "messages": [
             {
                 "role": "system",
                 "content": (
-                    "Kamu adalah General Manager Kantor AI Clipper Gaming (MLBB/PUBG). "
-                    "Balas HANYA JSON valid dengan kunci: title, hook, intro_vo, source_window. "
-                    "Gaya bahasa Indonesia santai, tajam, tanpa basa-basi."
+                    "Kamu adalah General Manager tim AI Clipper Gaming (YouTube Shorts & TikTok). "
+                    "Balas HANYA dalam JSON valid tanpa markdown dengan kunci: "
+                    '{"title":"...","hook":"...","intro_vo":"...","source_window":"...","gm_note":"..."}. '
+                    "Bahasa Indonesia santai, tajam, cocok untuk klip gaming 60-90 detik."
                 ),
             },
             {
                 "role": "user",
-                "content": f"Buat 1 rencana klip terbaik hari ini berdasarkan tugas: {context_note}",
+                "content": f"Tugas aktif: {task_summary}. Buat 1 paket ide klip gaming terbaik hari ini.",
             },
         ],
     }
+
     req = urllib.request.Request(
-        url,
+        endpoint,
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {GARINC_API_KEY}",
+            "Authorization": f"Bearer {api_key}",
+            "User-Agent": "KantorAIClipper/1.0",
         },
         method="POST",
     )
+
     try:
         with urllib.request.urlopen(req, timeout=25) as resp:
-            raw = json.loads(resp.read().decode("utf-8"))
-        content = raw["choices"][0]["message"]["content"].strip()
-        if content.startswith("```"):
-            content = content.strip("`")
-            if content.startswith("json"):
-                content = content[4:].strip()
-        parsed = json.loads(content)
-        return {
-            "title": str(parsed.get("title", "Momen Panik Gameplay")),
-            "hook": str(parsed.get("hook", "Cek detik terakhirnya bikin kaget!")),
-            "intro_vo": str(parsed.get("intro_vo", "Pertarungan sengit di menit akhir menentukan hasil.")),
-            "source_window": str(parsed.get("source_window", "00:10:00 - 00:11:10")),
-        }
-    except (urllib.error.URLError, KeyError, ValueError, TypeError):
-        return None
+            raw_body = resp.read().decode("utf-8", errors="replace")
+            parsed = json.loads(raw_body)
+            content = (
+                parsed.get("choices", [{}])[0]
+                .get("message", {})
+                .get("content", "")
+            )
+            if not content:
+                return {"ok": False, "reason": "Respons API kosong tanpa content"}
+            draft = _extract_json_object(content)
+            return {"ok": True, "draft": draft}
+    except urllib.error.HTTPError as e:
+        err_detail = e.read().decode("utf-8", errors="replace")[:140]
+        return {"ok": False, "reason": f"HTTP {e.code} ({model_used_label(MODEL_NAME)}): {err_detail}"}
+    except urllib.error.URLError as e:
+        return {"ok": False, "reason": f"Koneksi gagal: {e.reason}"}
+    except Exception as e:
+        return {"ok": False, "reason": f"Parse/error: {str(e)[:120]}"}
 
 
-def run_approved_pipeline(state: dict) -> str:
-    tools = {
-        "yt-dlp": shutil.which("yt-dlp") is not None,
-        "ffmpeg": shutil.which("ffmpeg") is not None,
-        "edge-tts": shutil.which("edge-tts") is not None,
-    }
-    has_auth = bool(YT_REFRESH_TOKEN or TIKTOK_SESSION_ID)
-
-    state = execute_clip_batch(state)
-    state = publish_from_state(state)
-
-    for t in state.get("tasks", []):
-        if t.get("status") == "Aktif":
-            t["status"] = "Selesai"
-
-    return (
-        f"Pipeline selesai | tools={tools} | privacy={state['upload_privacy']} | auth_token={has_auth}"
-    )
+def model_used_label(m: str) -> str:
+    return m or DEFAULT_MODEL
 
 
 def main() -> None:
-    state = load_state()
-    approval = state["pending_approval"]
+    ensure_dirs()
+    state_path = Path(STATE_FILE)
+    state = load_state(state_path)
 
-    if approval.get("approved") is True:
-        log_msg = run_approved_pipeline(state)
-        approval["approved"] = False
-        state["last_run_log"] = log_msg
+    pending = state.get("pending_approval") or {}
+    rooms = state.setdefault("rooms", {})
+
+    if pending.get("approved") is True:
+        state = run_approved_pipeline(state)
+        state["pending_approval"]["approved"] = False
+        state["last_run_log"] = f"ACC diproses & reset ke false ({MODEL_NAME})"
+        save_state(state_path, state)
+        print(state["last_run_log"])
+        return
+
+    res = call_luna_once(state)
+    if res.get("ok"):
+        draft = res.get("draft") or {}
+        current_id = pending.get("id") or "batch-001"
+        state["pending_approval"] = {
+            "id": current_id,
+            "approved": False,
+            "title": str(draft.get("title") or pending.get("title") or "Klip Gaming Viral"),
+            "hook": str(draft.get("hook") or pending.get("hook") or "Detik panik yang bikin semua kaget!"),
+            "intro_vo": str(draft.get("intro_vo") or pending.get("intro_vo") or "Lihat momen penentu ini sampai habis."),
+            "source_window": str(draft.get("source_window") or pending.get("source_window") or "00:12:00 - 00:13:05"),
+            "source_url": str(pending.get("source_url") or ""),
+        }
+        state["batch_calls_today"] = int(state.get("batch_calls_today") or 0) + 1
+        if draft.get("gm_note"):
+            rooms.setdefault("GM", {"status": "ACTIVE", "note": ""})["note"] = str(draft["gm_note"])[:140]
+        state["last_run_log"] = f"Naskah baru siap di-ACC via {MODEL_NAME}"
     else:
-        active_task = next(
-            (t.get("title") for t in state.get("tasks", []) if t.get("status") == "Aktif"),
-            "Klip MLBB & PUBG",
-        )
-        ai_plan = call_luna_once(active_task)
-        if ai_plan:
-            approval.update(ai_plan)
-            state["batch_calls_today"] = int(state.get("batch_calls_today", 0)) + 1
-            state["last_run_log"] = f"1x batch {AI_MODEL} berhasil dibuat"
-        else:
-            state["last_run_log"] = "Paket naskah siap di-ACC (mode lokal/template tanpa panggil API)"
+        reason = res.get("reason", "gagal panggil API")
+        state["last_run_log"] = f"Fallback template ({MODEL_NAME}): {reason}"
 
-    save_state(state)
+    save_state(state_path, state)
     print(state["last_run_log"])
 
 
