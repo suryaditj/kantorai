@@ -1,0 +1,64 @@
+{
+  "updated_at": "2026-12-07T16:28:09+07:00",
+  "office_mode": "WORK",
+  "ai_model": "gpt-6.1-luna",
+  "batch_calls_today": 0,
+  "upload_privacy": "private",
+  "clip_bounds_sec": {
+    "min": 60,
+    "max": 90
+  },
+  "rooms": {
+    "GM": {
+      "status": "ACTIVE",
+      "note": "Koordinasi alur klip harian"
+    },
+    "INTELIJEN": {
+      "status": "ACTIVE",
+      "note": "Pantau live stream MLBB & PUBG"
+    },
+    "KURATOR": {
+      "status": "IDLE",
+      "note": "Siap potong momen puncak"
+    },
+    "EDITOR": {
+      "status": "IDLE",
+      "note": "Susun 9:16, hook & voiceover"
+    },
+    "QA_PUB": {
+      "status": "IDLE",
+      "note": "Cek durasi & antre upload"
+    },
+    "CUAN": {
+      "status": "ACTIVE",
+      "note": "Pantau retensi & estimasi RPM"
+    },
+    "NGOPI": {
+      "status": "EMPTY",
+      "note": "Lengang saat jam kerja"
+    },
+    "OLAHRAGA": {
+      "status": "EMPTY",
+      "note": "Lengang saat jam kerja"
+    }
+  },
+  "pending_approval": {
+    "id": "batch-001",
+    "approved": false,
+    "title": "Clutch 1v4 Retri Terakhir Streamer MLBB",
+    "hook": "Detik paling panik sebelum lord tumbang, hampir semua tumbang di sini!",
+    "intro_vo": "Sisa darah tipis di detik krusial, lihat eksekusi cepatnya membalikkan keadaan.",
+    "source_window": "00:14:10 - 00:15:18",
+    "source_url": ""
+  },
+  "tasks": [
+    {
+      "id": "task-1",
+      "title": "Cari momen panik live MLBB & PUBG lalu siapkan klip 60-90 detik",
+      "room": "INTELIJEN",
+      "priority": "Tinggi",
+      "status": "Aktif"
+    }
+  ],
+  "last_run_log": "Paket naskah siap di-ACC (mode lokal/template tanpa panggil API)"
+}
