@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T18:20:04+07:00",
+  "updated_at": "2026-12-07T18:22:38+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6-luna",
   "batch_calls_today": 0,
@@ -60,7 +60,7 @@
       "status": "Selesai"
     }
   ],
-  "last_run_log": "Fallback template (gpt-6-luna): Koneksi gagal: unknown url type: [https",
+  "last_run_log": "Fallback template (gpt-6-luna): HTTP 404 (gpt-6-luna): 404 page not found\n",
   "last_output": {
     "final_video": "output/final_916_short.mp4",
     "voiceover": "output/intro_vo.mp3",
