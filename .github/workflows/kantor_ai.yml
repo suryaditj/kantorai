@@ -30,7 +30,7 @@ jobs:
 
       - name: Run manager.py
         env:
-          GARINC_BASE_URL: "https://garinc.my.id/v1"
+          GARINC_BASE_URL: "[https://garinc.my.id/v1](https://garinc.my.id/v1)"
           GARINC_API_KEY: "${{ secrets.GARINC_API_KEY }}"
           AI_MODEL: "gpt-6.1-luna"
           STATE_FILE: "state.json"
@@ -41,15 +41,15 @@ jobs:
           TIKTOK_SESSION_ID: "${{ secrets.TIKTOK_SESSION_ID }}"
         run: python manager.py
 
-      - name: Commit updated state.json
+      - name: Commit updated state.json & voiceover
         run: |
           git config user.name "kantor-ai-bot"
           git config user.email "bot@users.noreply.github.com"
           git add state.json
-          if [ -d "output" ]; then
-            git add -f output/*.mp3 2>/dev/null || true
+          if [ -f "output/intro_vo.mp3" ]; then
+            git add -f output/intro_vo.mp3
           fi
           if ! git diff --staged --quiet; then
-            git commit -m "Update state.json from Kantor AI"
+            git commit -m "Update Kantor AI state"
             git push
           fi
