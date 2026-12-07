@@ -17,7 +17,7 @@ def now_jakarta_iso() -> str:
     return datetime.datetime.now(tz).isoformat(timespec="seconds")
 
 
-def _clean_url(raw: str) -> str:
+def _clean_text(raw: str) -> str:
     cleaned = str(raw or "").strip()
     while cleaned and cleaned[0] in "[ '\"`":
         cleaned = cleaned[1:].strip()
@@ -35,15 +35,15 @@ def _get_state_file() -> Path:
 
 
 def _get_base_url() -> str:
-    env_url = _clean_url(os.getenv("GARINC_BASE_URL") or "")
+    env_url = _clean_text(os.getenv("GARINC_BASE_URL") or "")
     if env_url.startswith("http"):
-        return env_url
+        return env_url.rstrip("/")
     for attr in ("GARINC_BASE_URL", "BASE_URL", "API_BASE_URL", "OPENAI_BASE_URL"):
         val = getattr(cfg, attr, None)
         if isinstance(val, str):
-            cleaned_val = _clean_url(val)
+            cleaned_val = _clean_text(val)
             if cleaned_val.startswith("http"):
-                return cleaned_val
+                return cleaned_val.rstrip("/")
     return "https://garinc.my.id/v1"
 
 
@@ -126,14 +126,14 @@ def _extract_json_object(text: str) -> Dict[str, Any]:
 
 
 def call_luna_once(state: Dict[str, Any]) -> Dict[str, Any]:
-    api_key = _clean_url(os.getenv("GARINC_API_KEY") or "")
+    api_key = _clean_text(os.getenv("GARINC_API_KEY") or "")
     if not api_key:
         return {
             "ok": False,
             "reason": "GARINC_API_KEY kosong di environment/Secrets",
         }
 
-    base_url = _get_base_url().rstrip("/")
+    base_url = _get_base_url()
     if not base_url.endswith("/v1"):
         base_url = f"{base_url}/v1"
     endpoint = f"{base_url}/chat/completions"
@@ -189,12 +189,12 @@ def call_luna_once(state: Dict[str, Any]) -> Dict[str, Any]:
             draft = _extract_json_object(content)
             return {"ok": True, "draft": draft}
     except urllib.error.HTTPError as e:
-        err_detail = e.read().decode("utf-8", errors="replace")[:140]
+        err_detail = e.read().decode("utf-8", errors="replace")[:130].replace("\n", " ")
         return {"ok": False, "reason": f"HTTP {e.code} ({MODEL_NAME}): {err_detail}"}
     except urllib.error.URLError as e:
         return {"ok": False, "reason": f"Koneksi gagal: {e.reason}"}
     except Exception as e:
-        return {"ok": False, "reason": f"Parse/error: {str(e)[:120]}"}
+        return {"ok": False, "reason": f"Parse/error: {str(e)[:110]}"}
 
 
 def main() -> None:
@@ -231,7 +231,7 @@ def main() -> None:
             rooms.setdefault("GM", {"status": "ACTIVE", "note": ""})["note"] = str(draft["gm_note"])[:140]
         state["last_run_log"] = f"Naskah baru siap di-ACC via {MODEL_NAME}"
     else:
-        reason = res.get("reason", "gagal panggil API")
+        reason = str(res.get("reason", "gagal panggil API")).replace("\n", " ")
         state["last_run_log"] = f"Fallback template ({MODEL_NAME}): {reason}"
 
     save_state(state_path, state)
