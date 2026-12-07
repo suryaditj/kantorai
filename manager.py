@@ -1,6 +1,7 @@
 import datetime
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -9,7 +10,9 @@ from typing import Any, Dict, List
 import config as cfg
 from clip_worker import run_approved_pipeline
 
-MODEL_NAME = "gpt-6-luna"
+MODEL_NAME = os.getenv("AI_MODEL") or "gpt-6-luna"
+
+URL_PATTERN = re.compile(r"https?://[^\s\]\)\"'`]+")
 
 
 def now_jakarta_iso() -> str:
@@ -26,6 +29,14 @@ def _clean_text(raw: str) -> str:
     return cleaned
 
 
+def _find_url(raw: Any) -> str:
+    # Ambil URL bersih, walau tertempel format markdown [url](url)
+    if not isinstance(raw, str):
+        return ""
+    m = URL_PATTERN.search(raw)
+    return m.group(0).rstrip("/") if m else ""
+
+
 def _get_state_file() -> Path:
     for attr in ("STATE_FILE", "STATE_PATH", "JSON_STATE_FILE"):
         val = getattr(cfg, attr, None)
@@ -35,15 +46,13 @@ def _get_state_file() -> Path:
 
 
 def _get_base_url() -> str:
-    env_url = _clean_text(os.getenv("GARINC_BASE_URL") or "")
-    if env_url.startswith("http"):
-        return env_url.rstrip("/")
+    env_url = _find_url(os.getenv("GARINC_BASE_URL") or "")
+    if env_url:
+        return env_url
     for attr in ("GARINC_BASE_URL", "BASE_URL", "API_BASE_URL", "OPENAI_BASE_URL"):
-        val = getattr(cfg, attr, None)
-        if isinstance(val, str):
-            cleaned_val = _clean_text(val)
-            if cleaned_val.startswith("http"):
-                return cleaned_val.rstrip("/")
+        cfg_url = _find_url(getattr(cfg, attr, None))
+        if cfg_url:
+            return cfg_url
     return "https://garinc.my.id/v1"
 
 
