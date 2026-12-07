@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-07T18:50:37+07:00",
+  "updated_at": "2026-12-07T18:54:29+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6-luna",
-  "batch_calls_today": 0,
+  "batch_calls_today": 1,
   "upload_privacy": "private",
   "clip_bounds_sec": {
     "min": 60,
@@ -11,7 +11,7 @@
   "rooms": {
     "GM": {
       "status": "ACTIVE",
-      "note": "Koordinasi alur klip harian"
+      "note": "Prioritaskan reaksi spontan, comms tumpang tindih, dan subtitle besar seperti \"JANGAN GERAK!\" atau \"DI BELAKANG!\" agar payoff terasa dalam 6"
     },
     "INTELIJEN": {
       "status": "ACTIVE",
@@ -45,10 +45,10 @@
   "pending_approval": {
     "id": "batch-001",
     "approved": false,
-    "title": "Clutch 1v4 Retri Terakhir Streamer MLBB",
-    "hook": "Detik paling panik sebelum lord tumbang, hampir semua tumbang di sini!",
-    "intro_vo": "Sisa darah tipis di detik krusial, lihat eksekusi cepatnya membalikkan keadaan.",
-    "source_window": "00:14:10 - 00:15:18",
+    "title": "PANIK 1 DETIK SEBELUM WIPEOUT!",
+    "hook": "Rotasi aman berubah jadi neraka—satu suara langkah bikin squad langsung kehilangan arah!",
+    "intro_vo": "Awalnya cuma mau ambil posisi, tapi satu langkah kaki mengubah semuanya. Lihat bagaimana kepanikan mereka bikin keputusan makin kacau sampai momen penentunya!",
+    "source_window": "Cari live PUBG hari ini dengan momen squad terjepit di zona akhir; ambil 15 detik sebelum suara langkah muncul sampai 45-60 detik setelah reaksi panik dan hasil fight.",
     "source_url": ""
   },
   "tasks": [
@@ -60,7 +60,7 @@
       "status": "Selesai"
     }
   ],
-  "last_run_log": "Fallback template (gpt-6-luna): Parse/error: The read operation timed out",
+  "last_run_log": "Naskah baru siap di-ACC via gpt-6-luna",
   "last_output": {
     "final_video": "output/final_916_short.mp4",
     "voiceover": "output/intro_vo.mp3",
