@@ -3,324 +3,118 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kantor AI Clipper Gaming - 1 Lantai Studio 3D</title>
+  <title>Kantor AI Clipper Gaming - 3D Isometric</title>
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: rgba(129, 140, 248, 0.35);
-      user-select: none;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #0b0f1c;
-      color: #f1f5f9;
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #070b16; color: #f8fafc;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .app-shell {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      height: 100%;
-      max-width: 640px;
-      margin: 0 auto;
-      background: #0f1526;
+      display: flex; flex-direction: column; width: 100%; height: 100%;
+      max-width: 640px; margin: 0 auto; background: #0b1021; position: relative;
     }
     .top-bar {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px 8px;
-      background: #121a30;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px 8px; background: rgba(15, 23, 42, 0.94);
+      border-bottom: 1px solid rgba(255,255,255,0.08); z-index: 30;
     }
-    .brand-wrap {
-      min-width: 0;
-      flex: 1;
-    }
-    .brand-title {
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .top-actions {
-      position: relative;
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-shrink: 0;
-      z-index: 35;
-    }
+    .brand-wrap { min-width: 0; flex: 1; }
+    .brand-title { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
     .sync-btn {
-      position: relative;
-      z-index: 40;
-      border: 1px solid rgba(129, 140, 248, 0.55);
-      background: #312e81;
-      color: #ffffff;
-      min-height: 34px;
-      padding: 7px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-    .sync-btn:active {
-      transform: scale(0.97);
-      background: #4338ca;
+      border: 1px solid rgba(129,140,248,0.55); background: #4f46e5; color: #fff;
+      min-height: 34px; padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .mode-btn {
-      position: relative;
-      z-index: 40;
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      background: #78350f;
-      color: #fde68a;
-      min-height: 34px;
-      padding: 7px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      touch-action: manipulation;
+      border: 1px solid rgba(251,191,36,0.45); background: #78350f; color: #fde68a;
+      min-height: 34px; padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .mode-btn.resting {
-      background: #1e3a8a;
-      border-color: rgba(147, 197, 253, 0.55);
-      color: #dbeafe;
-    }
+    .mode-btn.resting { background: #1e3a8a; border-color: rgba(147,197,253,0.55); color: #dbeafe; }
     .room-strip {
-      display: flex;
-      gap: 6px;
-      padding: 7px 12px;
-      overflow-x: auto;
-      background: #10172b;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      scrollbar-width: none;
-      z-index: 20;
+      display: flex; gap: 6px; padding: 7px 12px; overflow-x: auto;
+      background: rgba(13, 20, 38, 0.94); border-bottom: 1px solid rgba(255,255,255,0.06);
+      scrollbar-width: none; z-index: 25;
     }
     .room-strip::-webkit-scrollbar { display: none; }
     .room-chip {
-      border: 1px solid rgba(255,255,255,0.12);
-      background: #1a2440;
-      color: #cbd5e1;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.12); background: #17213b; color: #cbd5e1;
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer;
     }
-    .room-chip.active {
-      background: #6366f1;
-      border-color: #818cf8;
-      color: #ffffff;
-    }
-    .view-area {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      overflow: hidden;
-      z-index: 10;
-    }
-    .page-panel {
-      display: none;
-      width: 100%;
-      height: 100%;
-      overflow-y: auto;
-      padding: 12px;
-    }
+    .room-chip.active { background: #6366f1; border-color: #818cf8; color: #fff; }
+    .view-area { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+    .page-panel { display: none; width: 100%; height: 100%; overflow-y: auto; padding: 12px; }
     .page-panel.active { display: block; }
     #page-kantor { padding: 0; overflow: hidden; position: relative; }
-    #officeCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
-    .room-focus-card {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(129, 140, 248, 0.45);
-      border-radius: 12px;
-      padding: 9px 12px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      z-index: 15;
+    #threeContainer { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+    #labelsLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 10; }
+    .char-label-wrap {
+      position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column;
+      align-items: center; gap: 3px; white-space: nowrap;
     }
-    .room-focus-card.show { display: flex; }
-    .focus-name { font-size: 12px; font-weight: 700; color: #e0e7ff; }
-    .focus-desc { font-size: 11px; color: #94a3b8; margin-top: 2px; }
-    .reset-zoom-btn {
-      background: #4f46e5;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
+    .speech-bubble {
+      background: #ffffff; color: #0f172a; font-size: 10px; font-weight: 700;
+      padding: 3px 7px; border-radius: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+      border: 1px solid rgba(15,23,42,0.12);
     }
-    .zoom-controls {
-      position: absolute;
-      right: 10px;
-      bottom: 66px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      z-index: 15;
+    .name-pill {
+      background: rgba(15, 23, 42, 0.88); color: #f8fafc; font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18);
+      display: inline-flex; align-items: center; gap: 4px;
     }
+    .name-dot { width: 6px; height: 6px; border-radius: 50%; background: #facc15; display: inline-block; }
+    .room-tag-3d {
+      position: absolute; transform: translate(-50%, -50%);
+      background: rgba(79, 70, 229, 0.92); color: #fff; font-size: 10px; font-weight: 800;
+      padding: 3px 8px; border-radius: 7px; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .focus-banner {
+      position: absolute; top: 10px; left: 10px; right: 10px; z-index: 16;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(129,140,248,0.45);
+      border-radius: 12px; padding: 8px 12px; display: none; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .focus-banner.show { display: flex; }
+    .zoom-box { position: absolute; right: 10px; bottom: 74px; display: flex; flex-direction: column; gap: 6px; z-index: 16; }
     .zoom-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.16);
-      background: rgba(19, 28, 52, 0.9);
-      color: #f8fafc;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(19, 28, 52, 0.92); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
     }
-    .status-bar {
-      position: absolute;
-      left: 10px;
-      right: 10px;
-      bottom: 10px;
-      background: rgba(13, 19, 36, 0.92);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px;
-      padding: 7px 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 10px;
-      font-size: 11px;
-      z-index: 15;
+    .legend-bar {
+      position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 16;
+      background: rgba(13, 19, 36, 0.94); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11px;
     }
-    .st-item { display: inline-flex; align-items: center; gap: 4px; color: #cbd5e1; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-
-    .card {
-      background: #162038;
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
+    .lg-item { display: inline-flex; align-items: center; gap: 5px; color: #e2e8f0; font-weight: 600; }
+    .lg-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .card { background: #162038; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
     .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
     label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
     textarea, select {
-      width: 100%;
-      background: #0e1526;
-      color: #f8fafc;
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 13px;
-      margin-bottom: 10px;
-      font-family: inherit;
-      user-select: text;
+      width: 100%; background: #0e1526; color: #f8fafc; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px; padding: 9px 10px; font-size: 13px; margin-bottom: 10px; font-family: inherit;
     }
-    textarea { min-height: 70px; resize: vertical; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .primary-btn {
-      width: 100%;
-      background: #6366f1;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .acc-btn {
-      background: #10b981;
-      color: #06281e;
-      border: none;
-      border-radius: 9px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-    .ghost-btn {
-      background: #1e294b;
-      color: #e2e8f0;
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 9px;
-      padding: 8px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
-      margin-left: 6px;
-    }
-    .task-item {
-      background: #0e1526;
-      border: 1px solid rgba(255,255,255,0.07);
-      border-radius: 10px;
-      padding: 9px 10px;
-      margin-bottom: 8px;
-      font-size: 12px;
-    }
+    .primary-btn { width: 100%; background: #6366f1; color: #fff; border: none; border-radius: 10px; padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .acc-btn { background: #10b981; color: #06281e; border: none; border-radius: 9px; padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer; margin-top: 8px; }
+    .ghost-btn { background: #1e294b; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.14); border-radius: 9px; padding: 8px 11px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 8px; margin-left: 6px; }
+    .task-item { background: #0e1526; border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; font-size: 12px; }
     .task-meta { color: #94a3b8; font-size: 11px; margin-top: 4px; }
-    .chat-box {
-      background: #0e1526;
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
-      border-left: 3px solid #6366f1;
-    }
+    .chat-box { background: #0e1526; border-radius: 10px; padding: 10px; margin-bottom: 8px; border-left: 3px solid #6366f1; }
     .chat-sender { font-size: 12px; font-weight: 700; color: #c7d2fe; }
     .chat-text { font-size: 12px; color: #e2e8f0; margin-top: 3px; line-height: 1.4; }
-    .bottom-nav {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: #121a30;
-      border-top: 1px solid rgba(255,255,255,0.1);
-      z-index: 30;
-    }
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      padding: 9px 6px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-    .nav-btn.active { color: #818cf8; background: rgba(99, 102, 241, 0.1); }
+    .bottom-nav { display: grid; grid-template-columns: repeat(3, 1fr); background: #121a30; border-top: 1px solid rgba(255,255,255,0.1); z-index: 30; }
+    .nav-btn { background: transparent; border: none; color: #94a3b8; padding: 9px 6px; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .nav-btn.active { color: #818cf8; background: rgba(99, 102, 241, 0.12); }
   </style>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
 <div class="app-shell">
   <div class="top-bar">
     <div class="brand-wrap">
       <div class="brand-title">Kantor AI Clipper Gaming</div>
-      <div class="brand-sub" id="clockSub">Menghubungkan state.json...</div>
+      <div class="brand-sub" id="clockSub">3D Studio · Siap sinkron state.json</div>
     </div>
     <div class="top-actions">
       <button type="button" class="sync-btn" id="syncJsonBtn">↻ JSON</button>
@@ -332,23 +126,24 @@
 
   <div class="view-area">
     <section id="page-kantor" class="page-panel active">
-      <div class="room-focus-card" id="roomFocusCard">
+      <div class="focus-banner" id="focusBanner">
         <div>
-          <div class="focus-name" id="focusRoomTitle">Ruangan</div>
-          <div class="focus-desc" id="focusRoomDesc">Detail ruangan</div>
+          <div style="font-size:12px;font-weight:800;color:#e0e7ff" id="focusTitle">Semua Ruang</div>
+          <div style="font-size:11px;color:#94a3b8" id="focusDesc">Geser untuk pan, cubit/tombol +/- untuk zoom</div>
         </div>
-        <button type="button" class="reset-zoom-btn" id="resetZoomBtn">↩ Semua Ruang</button>
+        <button type="button" class="sync-btn" id="resetFocusBtn">↩ Semua</button>
       </div>
 
-      <canvas id="officeCanvas"></canvas>
+      <div id="threeContainer"></div>
+      <div id="labelsLayer"></div>
 
-      <div class="zoom-controls">
+      <div class="zoom-box">
         <button type="button" class="zoom-btn" id="zoomInBtn">+</button>
         <button type="button" class="zoom-btn" id="zoomOutBtn">-</button>
         <button type="button" class="zoom-btn" id="zoomResetBtn">⌂</button>
       </div>
 
-      <div class="status-bar" id="statusBar"></div>
+      <div class="legend-bar" id="legendBar"></div>
     </section>
 
     <section id="page-tugas" class="page-panel">
@@ -378,7 +173,6 @@
         </div>
         <button type="button" class="primary-btn" id="sendTaskBtn">Kirim Tugas ke Tim</button>
       </div>
-
       <div class="card">
         <div class="card-title">Daftar Tugas</div>
         <div id="taskList"></div>
@@ -396,7 +190,6 @@
           <div class="task-meta" id="accStatusText">Status: Menunggu persetujuan kamu</div>
         </div>
       </div>
-
       <div class="card">
         <div class="card-title">Catatan Ruangan (state.json)</div>
         <div id="chatFeed"></div>
@@ -414,84 +207,38 @@
 <script>
 (function () {
   const ROOMS = [
-    { id: "ALL", label: "Semua Ruang", x: 0, y: 0, w: 960, h: 460, floor: "#162038", desc: "Denah 1 lantai bersekat tembok & kaca" },
-    { id: "GM", label: "Ruang GM", x: 30, y: 30, w: 230, h: 185, floor: "#1e294b", desc: "General Manager & kontrol alur produksi" },
-    { id: "INTELIJEN", label: "Div. 1 Intelijen", x: 275, y: 30, w: 215, h: 185, floor: "#172d4a", desc: "Pantau live stream & grafik heatmap" },
-    { id: "KURATOR", label: "Div. 2 Kurator", x: 505, y: 30, w: 215, h: 185, floor: "#172d4a", desc: "Potong momen viral & deteksi klip" },
-    { id: "EDITOR", label: "Div. 3 Editor", x: 735, y: 30, w: 195, h: 185, floor: "#172d4a", desc: "Susun 9:16, hook, suara & subtitle" },
-    { id: "QA_PUB", label: "Div. 4&5 QA-Pub", x: 30, y: 235, w: 230, h: 185, floor: "#1b2e44", desc: "Cek durasi video & jadwal upload" },
-    { id: "CUAN", label: "Div. 6&7 Cuan", x: 275, y: 235, w: 215, h: 185, floor: "#1b2e44", desc: "Analitik views, retensi & estimasi RPM" },
-    { id: "NGOPI", label: "Ruang Ngopi", x: 505, y: 235, w: 215, h: 185, floor: "#23253b", desc: "Meja makan, mesin kopi & sofa santai" },
-    { id: "OLAHRAGA", label: "Ruang Olahraga", x: 735, y: 235, w: 195, h: 185, floor: "#1b3332", desc: "Meja pingpong & treadmill mini" }
+    { id: "ALL", label: "Semua Ruang", x: 0, z: 0, w: 18, d: 12, color: "#1e293b", desc: "Denah 3D 1 lantai bersekat kaca & tembok" },
+    { id: "GM", label: "Ruang GM", x: -6.2, z: -3.0, w: 5.4, d: 5.2, color: "#273554", desc: "General Manager & kontrol alur produksi" },
+    { id: "INTELIJEN", label: "Div. 1 Intelijen", x: -0.6, z: -3.0, w: 5.4, d: 5.2, color: "#1f3554", desc: "Pantau live stream & grafik heatmap" },
+    { id: "KURATOR", label: "Div. 2 Kurator", x: 5.0, z: -3.0, w: 5.4, d: 5.2, color: "#1e3a4c", desc: "Potong momen viral & deteksi klip" },
+    { id: "NGOPI", label: "Pantry & Ngopi", x: -6.2, z: 2.6, w: 5.4, d: 5.2, color: "#2a2b3d", desc: "Meja bundar ngopi, makan & santai" },
+    { id: "OLAHRAGA", label: "Ruang Olahraga", x: -0.6, z: 2.6, w: 5.4, d: 5.2, color: "#1d3834", desc: "Meja pingpong & area gerak" },
+    { id: "EDITOR", label: "Div. 3-7 Produksi", x: 5.0, z: 2.6, w: 5.4, d: 5.2, color: "#242c47", desc: "Susun 9:16, hook, suara & antre upload" }
   ];
 
-  const LINES = {
-    GM: ["Cek alur klip hari ini", "Pastikan hook nendang", "Siap jalan kalau di-ACC"],
-    INTELIJEN: ["Heatmap naik di menit 14", "Ada momen panik MLBB", "Catat waktu klip PUBG"],
+  const BUBBLES = {
+    GM: ["Cek alur klip hari ini", "Hook wajib nendang", "Siap jalan kalau ACC"],
+    INTELIJEN: ["Momen panik MLBB ketemu", "Heatmap naik di menit 14", "Catat klip PUBG"],
     KURATOR: ["Potong 65 detik pas", "Ambil reaksi kagetnya", "Tandai klip terbaik"],
-    EDITOR: ["Pasang teks hook atas", "Atur suara narator", "Cek rasio layar 9:16"],
-    QA_PUB: ["Durasi aman, antre upload", "Cek status privasi klip"],
-    CUAN: ["Retensi 3 detik aman", "Estimasi cuan terpantau"],
     NGOPI: ["Nambah ah", "Satu gelas lagi deh", "Kopinya mantap"],
-    OLAHRAGA: ["Servis keras nih!", "Lari tipis segarkan kepala", "Mantap geraknya"]
+    OLAHRAGA: ["Servis keras nih!", "Gerak dikit biar segar", "Mantap arahnya"],
+    EDITOR: ["Pasang teks hook atas", "Atur suara narator", "Cek rasio 9:16"]
   };
 
-  const PALETTE = [
-    { shirt: "#38bdf8", pants: "#1e293b", hair: "#1f2937", skin: "#f1c29b" },
-    { shirt: "#a78bfa", pants: "#1e293b", hair: "#3b2f2f", skin: "#eab388" },
-    { shirt: "#34d399", pants: "#1e293b", hair: "#111827", skin: "#f3c6a5" },
-    { shirt: "#fb923c", pants: "#1e293b", hair: "#27272a", skin: "#e5a97c" },
-    { shirt: "#f472b6", pants: "#1e293b", hair: "#1e1b4b", skin: "#f2c19d" },
-    { shirt: "#facc15", pants: "#1e293b", hair: "#292524", skin: "#e8b084" }
+  const PEOPLE_CFG = [
+    { name: "Bima", room: "GM", x: -7.2, z: -3.6, shirt: 0x38bdf8, cap: 0xffffff },
+    { name: "Rani", room: "GM", x: -5.2, z: -2.2, shirt: 0xa78bfa, cap: 0x1e293b },
+    { name: "Aldi", room: "INTELIJEN", x: -1.6, z: -3.6, shirt: 0x34d399, cap: 0x111827 },
+    { name: "Tari", room: "INTELIJEN", x: 0.4, z: -2.2, shirt: 0xfb923c, cap: 0x3f2e21 },
+    { name: "Doni", room: "KURATOR", x: 4.0, z: -3.6, shirt: 0xf472b6, cap: 0x1e1b4b },
+    { name: "Sari", room: "KURATOR", x: 6.0, z: -2.2, shirt: 0xfacc15, cap: 0x27272a },
+    { name: "Maya", room: "NGOPI", x: -7.0, z: 1.8, shirt: 0x60a5fa, cap: 0x1e293b, rest: true },
+    { name: "Raka", room: "NGOPI", x: -5.4, z: 1.8, shirt: 0xf87171, cap: 0x111827, rest: true },
+    { name: "Yusuf", room: "NGOPI", x: -7.0, z: 3.4, shirt: 0x10b981, cap: 0xffffff, rest: true },
+    { name: "Citra", room: "NGOPI", x: -5.4, z: 3.4, shirt: 0xc084fc, cap: 0x1e293b, rest: true },
+    { name: "Gilang", room: "OLAHRAGA", x: -1.2, z: 2.6, shirt: 0xfbbf24, cap: 0xffffff, rest: true },
+    { name: "Teguh", room: "EDITOR", x: 4.2, z: 2.6, shirt: 0x2dd4bf, cap: 0x0f172a, coord: true }
   ];
-
-  const desks = [
-    { room: "GM", x: 95, y: 115, name: "Bima" },
-    { room: "GM", x: 185, y: 115, name: "Rani" },
-    { room: "INTELIJEN", x: 330, y: 105, name: "Aldi" },
-    { room: "INTELIJEN", x: 425, y: 105, name: "Tari" },
-    { room: "KURATOR", x: 560, y: 105, name: "Doni" },
-    { room: "KURATOR", x: 655, y: 105, name: "Sari" },
-    { room: "EDITOR", x: 785, y: 105, name: "Fajar" },
-    { room: "EDITOR", x: 875, y: 105, name: "Nisa" },
-    { room: "QA_PUB", x: 95, y: 315, name: "Tegar" },
-    { room: "QA_PUB", x: 185, y: 315, name: "Lia" },
-    { room: "CUAN", x: 330, y: 315, name: "Hendra" },
-    { room: "CUAN", x: 425, y: 315, name: "Dina" }
-  ];
-
-  const loungeSpots = [
-    { x: 565, y: 315 },
-    { x: 612, y: 335 },
-    { x: 658, y: 315 },
-    { x: 585, y: 375 }
-  ];
-
-  const gymSpots = [
-    { x: 782, y: 320 },
-    { x: 842, y: 320 },
-    { x: 888, y: 350 }
-  ];
-
-  const staff = desks.map((d, idx) => ({
-    id: idx,
-    name: d.name,
-    homeRoom: d.room,
-    deskX: d.x,
-    deskY: d.y,
-    x: d.x,
-    y: d.y,
-    targetX: d.x,
-    targetY: d.y,
-    mode: "WORK",
-    isCoordinator: idx === 1 || idx === 5,
-    canRestWalk: idx === 2 || idx === 3 || idx === 6 || idx === 7 || idx === 10,
-    restSpot: null,
-    phase: idx * 0.9,
-    bubble: LINES[d.room][idx % LINES[d.room].length],
-    bubbleTimer: 2 + (idx % 4),
-    pal: PALETTE[idx % PALETTE.length]
-  }));
 
   let liveState = {
     office_mode: "WORK",
@@ -502,7 +249,7 @@
       id: "batch-001",
       approved: false,
       title: "Clutch 1v4 Retri Terakhir Streamer MLBB",
-      hook: "Detik paling panik sebelum lord tumbang, 90% pemain pasti gagal!",
+      hook: "Detik paling panik sebelum lord tumbang, hampir semua tumbang di sini!",
       intro_vo: "Sisa darah tipis di detik krusial, lihat bagaimana keputusan satu detik mengubah keadaan.",
       source_window: "00:14:10 - 00:15:18"
     },
@@ -515,20 +262,232 @@
   let isRestMode = false;
   let selectedRoom = "ALL";
   let camZoom = 1.0;
-  let camPanX = 0;
-  let camPanY = 0;
-  let dragging = false;
-  let dragMoved = false;
-  let lastPointer = { x: 0, y: 0 };
-  let pulsePacket = 0;
-  let syncCounter = 0;
+  let camTarget = new THREE.Vector3(0, 0, 0);
+  let camLookTarget = new THREE.Vector3(0, 0, 0);
+  let syncCount = 0;
 
-  const canvas = document.getElementById("officeCanvas");
-  const ctx = canvas ? canvas.getContext("2d") : null;
+  const container = document.getElementById("threeContainer");
+  const labelsLayer = document.getElementById("labelsLayer");
 
-  function buildRoomStrip() {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x090e1c);
+
+  const aspect = Math.max(0.5, (container.clientWidth || 360) / (container.clientHeight || 420));
+  const frustumSize = 15.5;
+  const camera = new THREE.OrthographicCamera(
+    (-frustumSize * aspect) / 2,
+    (frustumSize * aspect) / 2,
+    frustumSize / 2,
+    -frustumSize / 2,
+    0.1,
+    100
+  );
+  // Sudut isometrik seperti gambar referensi
+  camera.position.set(14, 15, 14);
+  camera.lookAt(0, 0, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(container.clientWidth || 360, container.clientHeight || 420);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  container.appendChild(renderer.domElement);
+
+  const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.85);
+  scene.add(ambientLight);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+  dirLight.position.set(10, 18, 9);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.width = 1024;
+  dirLight.shadow.mapSize.height = 1024;
+  scene.add(dirLight);
+
+  // Lantai dasar kantor 3D
+  const baseFloor = new THREE.Mesh(
+    new THREE.BoxGeometry(18.5, 0.25, 12.2),
+    new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 })
+  );
+  baseFloor.position.y = -0.15;
+  baseFloor.receiveShadow = true;
+  scene.add(baseFloor);
+
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x93c5fd,
+    transparent: true,
+    opacity: 0.24,
+    roughness: 0.15,
+    metalness: 0.1
+  });
+  const wallPostMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
+
+  // Bangun tiap ruangan + sekat kaca + furnitur
+  const roomLabelEls = {};
+  ROOMS.filter(r => r.id !== "ALL").forEach(r => {
+    const tile = new THREE.Mesh(
+      new THREE.BoxGeometry(r.w - 0.25, 0.08, r.d - 0.25),
+      new THREE.MeshStandardMaterial({ color: r.color, roughness: 0.65 })
+    );
+    tile.position.set(r.x, 0.02, r.z);
+    tile.receiveShadow = true;
+    scene.add(tile);
+
+    // Sekat kaca tipis di sisi belakang & kiri
+    const backGlass = new THREE.Mesh(new THREE.BoxGeometry(r.w - 0.25, 1.5, 0.06), glassMat);
+    backGlass.position.set(r.x, 0.75, r.z - r.d / 2 + 0.12);
+    scene.add(backGlass);
+
+    const leftGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.5, r.d - 0.25), glassMat);
+    leftGlass.position.set(r.x - r.w / 2 + 0.12, 0.75, r.z);
+    scene.add(leftGlass);
+
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.55, 0.14), wallPostMat);
+    post.position.set(r.x - r.w / 2 + 0.12, 0.77, r.z - r.d / 2 + 0.12);
+    scene.add(post);
+
+    if (r.id === "NGOPI") {
+      // Meja bundar pantry seperti gambar 1
+      const roundTable = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.15, 1.15, 0.12, 24),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
+      );
+      roundTable.position.set(r.x, 0.72, r.z);
+      roundTable.castShadow = true;
+      scene.add(roundTable);
+      const leg = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.14, 0.22, 0.65, 16),
+        new THREE.MeshStandardMaterial({ color: 0x64748b })
+      );
+      leg.position.set(r.x, 0.35, r.z);
+      scene.add(leg);
+    } else if (r.id === "OLAHRAGA") {
+      // Meja pingpong hijau seperti gambar 2
+      const pingpong = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 0.1, 1.4),
+        new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.5 })
+      );
+      pingpong.position.set(r.x, 0.72, r.z);
+      pingpong.castShadow = true;
+      scene.add(pingpong);
+      const net = new THREE.Mesh(
+        new THREE.BoxGeometry(0.05, 0.22, 1.44),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+      );
+      net.position.set(r.x, 0.86, r.z);
+      scene.add(net);
+    } else {
+      // Meja kerja + monitor
+      [-1.1, 1.1].forEach(ox => {
+        const desk = new THREE.Mesh(
+          new THREE.BoxGeometry(1.5, 0.1, 0.75),
+          new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5 })
+        );
+        desk.position.set(r.x + ox, 0.68, r.z - 1.1);
+        desk.castShadow = true;
+        scene.add(desk);
+
+        const mon = new THREE.Mesh(
+          new THREE.BoxGeometry(0.68, 0.42, 0.06),
+          new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.35 })
+        );
+        mon.position.set(r.x + ox, 0.98, r.z - 1.25);
+        scene.add(mon);
+      });
+    }
+
+    const tag = document.createElement("div");
+    tag.className = "room-tag-3d";
+    tag.textContent = r.label;
+    labelsLayer.appendChild(tag);
+    roomLabelEls[r.id] = { el: tag, pos: new THREE.Vector3(r.x, 2.0, r.z - r.d / 2 + 0.3) };
+  });
+
+  // Buat karakter boneka 3D + label nama & balon percakapan
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.6 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+
+  const actors = PEOPLE_CFG.map((cfg, i) => {
+    const group = new THREE.Group();
+    group.position.set(cfg.x, 0.06, cfg.z);
+
+    const torso = new THREE.Mesh(
+      new THREE.BoxGeometry(0.52, 0.65, 0.34),
+      new THREE.MeshStandardMaterial({ color: cfg.shirt, roughness: 0.5 })
+    );
+    torso.position.y = 0.68;
+    torso.castShadow = true;
+    group.add(torso);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), skinMat);
+    head.position.y = 1.26;
+    head.castShadow = true;
+    group.add(head);
+
+    const cap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.29, 0.29, 0.14, 16),
+      new THREE.MeshStandardMaterial({ color: cfg.cap, roughness: 0.5 })
+    );
+    cap.position.y = 1.45;
+    group.add(cap);
+
+    const legL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.38, 0.2), pantsMat);
+    legL.position.set(-0.14, 0.19, 0);
+    group.add(legL);
+
+    const legR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.38, 0.2), pantsMat);
+    legR.position.set(0.14, 0.19, 0);
+    group.add(legR);
+
+    scene.add(group);
+
+    const wrap = document.createElement("div");
+    wrap.className = "char-label-wrap";
+    const bubble = document.createElement("div");
+    bubble.className = "speech-bubble";
+    const pool = BUBBLES[cfg.room] || BUBBLES.EDITOR;
+    bubble.textContent = pool[i % pool.length];
+    const pill = document.createElement("div");
+    pill.className = "name-pill";
+    pill.innerHTML = `<span class="name-dot"></span><span>${cfg.name}</span>`;
+    wrap.appendChild(bubble);
+    wrap.appendChild(pill);
+    labelsLayer.appendChild(wrap);
+
+    return {
+      ...cfg,
+      id: i,
+      group,
+      legL,
+      legR,
+      homeX: cfg.x,
+      homeZ: cfg.z,
+      targetX: cfg.x,
+      targetZ: cfg.z,
+      walking: false,
+      bubbleEl: bubble,
+      wrapEl: wrap,
+      timer: 2 + (i % 4),
+      status: cfg.rest ? "Ngopi" : "Kerja"
+    };
+  });
+
+  function updateLegend() {
+    let kerja = 0, jalan = 0, ngopi = 0, istirahat = 0;
+    actors.forEach(a => {
+      if (a.walking) jalan++;
+      else if (a.status === "Ngopi") ngopi++;
+      else if (a.status === "Istirahat") istirahat++;
+      else kerja++;
+    });
+    document.getElementById("legendBar").innerHTML =
+      `<span class="lg-item"><span class="lg-dot" style="background:#818cf8"></span>Kerja ${kerja}</span>` +
+      `<span class="lg-item"><span class="lg-dot" style="background:#fbbf24"></span>Ngopi ${ngopi}</span>` +
+      `<span class="lg-item"><span class="lg-dot" style="background:#34d399"></span>Istirahat ${istirahat}</span>` +
+      `<span class="lg-item"><span class="lg-dot" style="background:#38bdf8"></span>Jalan ${jalan}</span>` +
+      `<span class="lg-item">Batch AI: ${liveState.batch_calls_today || 0}x</span>`;
+  }
+
+  function buildRoomChips() {
     const strip = document.getElementById("roomStrip");
-    if (!strip) return;
     strip.innerHTML = "";
     ROOMS.forEach(r => {
       const btn = document.createElement("button");
@@ -542,132 +501,87 @@
 
   function focusRoom(roomId) {
     selectedRoom = roomId;
-    buildRoomStrip();
-    const card = document.getElementById("roomFocusCard");
-    if (!card) return;
+    buildRoomChips();
+    const banner = document.getElementById("focusBanner");
     if (roomId === "ALL") {
-      card.classList.remove("show");
+      banner.classList.remove("show");
       camZoom = 1.0;
-      camPanX = 0;
-      camPanY = 0;
+      camTarget.set(0, 0, 0);
       return;
     }
     const r = ROOMS.find(item => item.id === roomId);
     if (!r) return;
-    const rmState = liveState.rooms && liveState.rooms[r.id];
-    document.getElementById("focusRoomTitle").textContent = r.label;
-    document.getElementById("focusRoomDesc").textContent = rmState && rmState.note ? rmState.note : r.desc;
-    card.classList.add("show");
-    camZoom = 1.75;
-    camPanX = 480 - (r.x + r.w / 2);
-    camPanY = 230 - (r.y + r.h / 2);
+    document.getElementById("focusTitle").textContent = r.label;
+    document.getElementById("focusDesc").textContent = r.desc;
+    banner.classList.add("show");
+    camZoom = 1.65;
+    camTarget.set(r.x, 0, r.z);
   }
 
   function setRestMode(rest) {
     isRestMode = rest;
-    liveState.office_mode = rest ? "REST" : "WORK";
     const btn = document.getElementById("modeToggleBtn");
-    if (btn) {
-      if (isRestMode) {
-        btn.textContent = "💼 Kerja";
-        btn.classList.add("resting");
-      } else {
-        btn.textContent = "☕ Istirahat";
-        btn.classList.remove("resting");
-      }
-    }
-    if (isRestMode) {
-      let lIdx = 0, gIdx = 0;
-      staff.forEach(p => {
-        if (!p.canRestWalk) return;
-        if (lIdx < loungeSpots.length) {
-          p.restSpot = loungeSpots[lIdx++];
-          p.targetX = p.restSpot.x;
-          p.targetY = p.restSpot.y;
-          p.mode = "WALK_REST";
-          p.bubble = LINES.NGOPI[p.id % LINES.NGOPI.length];
-        } else if (gIdx < gymSpots.length) {
-          p.restSpot = gymSpots[gIdx++];
-          p.targetX = p.restSpot.x;
-          p.targetY = p.restSpot.y;
-          p.mode = "WALK_REST";
-          p.bubble = LINES.OLAHRAGA[p.id % LINES.OLAHRAGA.length];
+    if (rest) {
+      btn.textContent = "💼 Kerja";
+      btn.classList.add("resting");
+      actors.forEach((a, idx) => {
+        if (idx % 2 === 0) {
+          a.targetX = -6.2 + ((idx % 3) - 1) * 1.1;
+          a.targetZ = 2.6 + (idx % 2 === 0 ? 0.7 : -0.7);
+          a.walking = true;
+          a.status = "Ngopi";
+          a.bubbleEl.textContent = BUBBLES.NGOPI[idx % BUBBLES.NGOPI.length];
+        } else {
+          a.targetX = -0.6 + ((idx % 3) - 1) * 1.0;
+          a.targetZ = 2.6;
+          a.walking = true;
+          a.status = "Istirahat";
+          a.bubbleEl.textContent = BUBBLES.OLAHRAGA[idx % BUBBLES.OLAHRAGA.length];
         }
       });
     } else {
-      staff.forEach(p => {
-        p.restSpot = null;
-        p.targetX = p.deskX;
-        p.targetY = p.deskY;
-        p.mode = "WALK_BACK";
-        p.bubble = LINES[p.homeRoom][p.id % LINES[p.homeRoom].length];
+      btn.textContent = "☕ Istirahat";
+      btn.classList.remove("resting");
+      actors.forEach((a, idx) => {
+        a.targetX = a.homeX;
+        a.targetZ = a.homeZ;
+        a.walking = true;
+        a.status = "Kerja";
+        const pool = BUBBLES[a.room] || BUBBLES.EDITOR;
+        a.bubbleEl.textContent = pool[idx % pool.length];
       });
     }
-    updateStatusBar();
+    updateLegend();
   }
 
-  function updateStatusBar() {
-    let kerja = 0, jalan = 0, santai = 0;
-    staff.forEach(p => {
-      if (p.mode === "WALK_COORD" || p.mode === "WALK_REST" || p.mode === "WALK_BACK") jalan++;
-      else if (p.mode === "RESTING") santai++;
-      else kerja++;
-    });
-    const bar = document.getElementById("statusBar");
-    if (!bar) return;
-    bar.innerHTML =
-      `<span class="st-item"><span class="dot" style="background:#38bdf8"></span>Kerja ${kerja}</span>` +
-      `<span class="st-item"><span class="dot" style="background:#fbbf24"></span>Jalan ${jalan}</span>` +
-      `<span class="st-item"><span class="dot" style="background:#34d399"></span>Santai ${santai}</span>` +
-      `<span class="st-item">Batch AI: ${liveState.batch_calls_today || 0}x</span>`;
-  }
-
-  function renderUIState() {
-    const modelEl = document.getElementById("aiModelBadge");
-    if (modelEl) modelEl.textContent = liveState.ai_model || "gpt-6.1-luna";
-
+  function renderUI() {
+    document.getElementById("aiModelBadge").textContent = liveState.ai_model || "gpt-6.1-luna";
     const ap = liveState.pending_approval || {};
-    const appBody = document.getElementById("approvalBody");
-    if (appBody) {
-      appBody.innerHTML =
-        `<b>Ide:</b> ${ap.title || "-"} (${ap.source_window || "-"})<br/>` +
-        `<b>Hook:</b> ${ap.hook || "-"}<br/>` +
-        `<b>Intro VO:</b> ${ap.intro_vo || "-"}`;
-    }
+    document.getElementById("approvalBody").innerHTML =
+      `<b>Ide:</b> ${ap.title || "-"} (${ap.source_window || "-"})<br/>` +
+      `<b>Hook:</b> ${ap.hook || "-"}<br/>` +
+      `<b>Intro VO:</b> ${ap.intro_vo || "-"}`;
+    document.getElementById("accStatusText").textContent = ap.approved
+      ? "Status: Sudah di-ACC"
+      : "Status: Menunggu persetujuan kamu";
 
-    const accStatus = document.getElementById("accStatusText");
-    if (accStatus) {
-      accStatus.textContent = ap.approved
-        ? "Status: Sudah di-ACC (siap diproses oleh Python/GitHub)"
-        : "Status: Menunggu persetujuan kamu";
-    }
+    const tArr = Array.isArray(liveState.tasks) ? liveState.tasks : [];
+    document.getElementById("taskList").innerHTML = tArr.map(t =>
+      `<div class="task-item"><div><b>${t.title}</b></div><div class="task-meta">Ruang: ${t.room || "GM"} · ${t.priority || "Normal"} · ${t.status || "Aktif"}</div></div>`
+    ).join("");
 
-    const tEl = document.getElementById("taskList");
-    if (tEl) {
-      const tArr = Array.isArray(liveState.tasks) ? liveState.tasks : [];
-      tEl.innerHTML = tArr.map(t =>
-        `<div class="task-item"><div><b>${t.title}</b></div><div class="task-meta">Ruang: ${t.room || "GM"} · Prioritas: ${t.priority || "Normal"} · ${t.status || "Aktif"}</div></div>`
-      ).join("");
-    }
+    const rms = liveState.rooms || {};
+    document.getElementById("chatFeed").innerHTML = Object.keys(rms).map(k =>
+      `<div class="chat-box"><div class="chat-sender">${k} · ${rms[k].status || "OK"}</div><div class="chat-text">${rms[k].note || ""}</div></div>`
+    ).join("");
 
-    const cEl = document.getElementById("chatFeed");
-    if (cEl) {
-      const rms = liveState.rooms || {};
-      cEl.innerHTML = Object.keys(rms).map(k =>
-        `<div class="chat-box"><div class="chat-sender">${k} · ${rms[k].status || "OK"}</div><div class="chat-text">${rms[k].note || ""}</div></div>`
-      ).join("");
-    }
-
-    const sub = document.getElementById("clockSub");
-    if (sub) {
-      sub.textContent = `Sinkron #${syncCounter} · ${liveState.last_run_log || "Siap"}`;
-    }
+    document.getElementById("clockSub").textContent =
+      `3D Studio · ${liveState.last_run_log || "Sinkron #" + syncCount}`;
   }
 
-  async function loadRemoteState() {
-    syncCounter += 1;
-    const sub = document.getElementById("clockSub");
-    if (sub) sub.textContent = `Memuat state.json (#${syncCounter})...`;
+  async function syncJson() {
+    syncCount += 1;
+    document.getElementById("clockSub").textContent = `Memuat state.json (#${syncCount})...`;
     try {
       const res = await fetch("./state.json?t=" + Date.now(), { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -675,345 +589,156 @@
       liveState = { ...liveState, ...data };
       if (data.office_mode === "REST" && !isRestMode) setRestMode(true);
       if (data.office_mode === "WORK" && isRestMode) setRestMode(false);
-      renderUIState();
-      updateStatusBar();
-    } catch (err) {
-      renderUIState();
-      updateStatusBar();
-      if (sub) sub.textContent = `JSON #${syncCounter} (lokal/belum terbit): ${err.message}`;
+      renderUI();
+      updateLegend();
+    } catch (e) {
+      renderUI();
+      updateLegend();
+      document.getElementById("clockSub").textContent = `JSON #${syncCount} · ${liveState.last_run_log || "Siap"}`;
     }
   }
 
-  function resizeCanvas() {
-    if (!canvas || !ctx) return;
-    const parent = canvas.parentElement;
-    if (!parent) return;
-    const rect = parent.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(300, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(240, Math.floor(rect.height * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
+  // Pan & zoom sentuhan jari di kanvas 3D
+  let isDrag = false, prevPos = { x: 0, y: 0 };
+  container.addEventListener("pointerdown", e => { isDrag = true; prevPos = { x: e.clientX, y: e.clientY }; });
+  window.addEventListener("pointermove", e => {
+    if (!isDrag) return;
+    const dx = (e.clientX - prevPos.x) * 0.025 / camZoom;
+    const dy = (e.clientY - prevPos.y) * 0.025 / camZoom;
+    prevPos = { x: e.clientX, y: e.clientY };
+    camTarget.x = Math.max(-7, Math.min(7, camTarget.x - dx - dy));
+    camTarget.z = Math.max(-5, Math.min(5, camTarget.z + dx - dy));
+  });
+  window.addEventListener("pointerup", () => { isDrag = false; });
 
-  function drawRoundedRect(x, y, w, h, r) {
-    if (!ctx) return;
-    const rad = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + rad, y);
-    ctx.arcTo(x + w, y, x + w, y + h, rad);
-    ctx.arcTo(x + w, y + h, x, y + h, rad);
-    ctx.arcTo(x, y + h, x, y, rad);
-    ctx.arcTo(x, y, x + w, y, rad);
-    ctx.closePath();
-  }
-
-  function drawRoom(r) {
-    if (!ctx || r.id === "ALL") return;
-    ctx.fillStyle = isRestMode ? "#1c192b" : r.floor;
-    drawRoundedRect(r.x, r.y, r.w, r.h, 10);
-    ctx.fill();
-
-    ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 4;
-    drawRoundedRect(r.x, r.y, r.w, r.h, 10);
-    ctx.stroke();
-
-    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-    drawRoundedRect(r.x + 8, r.y + 7, Math.min(r.w - 16, 128), 20, 6);
-    ctx.fill();
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "bold 10px sans-serif";
-    ctx.fillText(r.label, r.x + 14, r.y + 20);
-
-    if (r.id === "NGOPI") {
-      ctx.fillStyle = "#475569";
-      ctx.beginPath();
-      ctx.arc(610, 325, 22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillRect(r.x + 14, r.y + 145, 28, 22);
-    } else if (r.id === "OLAHRAGA") {
-      ctx.fillStyle = "#047857";
-      ctx.fillRect(775, 305, 76, 34);
-      ctx.strokeStyle = "#ecfdf5";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(775, 305, 76, 34);
-      ctx.beginPath();
-      ctx.moveTo(813, 305);
-      ctx.lineTo(813, 339);
-      ctx.stroke();
-      ctx.fillStyle = "#334155";
-      ctx.fillRect(878, 330, 24, 42);
-    } else {
-      desks.filter(d => d.room === r.id).forEach(d => {
-        ctx.fillStyle = "#334155";
-        drawRoundedRect(d.x - 24, d.y - 16, 48, 14, 3);
-        ctx.fill();
-        ctx.fillStyle = "#38bdf8";
-        ctx.fillRect(d.x - 10, d.y - 22, 20, 6);
-      });
-    }
-  }
-
-  function drawBoneka3D(p, time) {
-    if (!ctx) return;
-    const walking = p.mode === "WALK_COORD" || p.mode === "WALK_REST" || p.mode === "WALK_BACK";
-    const step = walking ? Math.sin(time * 6 + p.phase) : 0;
-    const bob = walking ? Math.abs(Math.cos(time * 6 + p.phase)) * 2.5 : Math.sin(time * 2 + p.phase) * 0.8;
-    const typingSwing = !walking && p.mode === "WORK" ? Math.sin(time * 14 + p.phase) * 2 : 0;
-
-    ctx.fillStyle = "rgba(0,0,0,0.35)";
-    ctx.beginPath();
-    ctx.ellipse(p.x, p.y + 13, 10, 4.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = p.pal.pants;
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(p.x - 4, p.y + 4 - bob);
-    ctx.lineTo(p.x - 4 + step * 6, p.y + 12);
-    ctx.moveTo(p.x + 4, p.y + 4 - bob);
-    ctx.lineTo(p.x + 4 - step * 6, p.y + 12);
-    ctx.stroke();
-
-    ctx.fillStyle = p.pal.shirt;
-    drawRoundedRect(p.x - 8, p.y - 7 - bob, 16, 13, 5);
-    ctx.fill();
-
-    ctx.strokeStyle = p.pal.skin;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(p.x - 8, p.y - 4 - bob);
-    ctx.lineTo(p.x - 11 - step * 4, p.y + 3 + typingSwing);
-    ctx.moveTo(p.x + 8, p.y - 4 - bob);
-    ctx.lineTo(p.x + 11 + step * 4, p.y + 3 - typingSwing);
-    ctx.stroke();
-
-    const headY = p.y - 15 - bob;
-    ctx.fillStyle = p.pal.skin;
-    ctx.beginPath();
-    ctx.arc(p.x, headY, 7, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = p.pal.hair;
-    ctx.beginPath();
-    ctx.arc(p.x, headY - 1.5, 7.2, Math.PI, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#cbd5e1";
-    ctx.font = "9px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(p.name, p.x, p.y + 22);
-
-    if (p.bubble) {
-      ctx.font = "bold 9px sans-serif";
-      const tw = Math.min(130, ctx.measureText(p.bubble).width + 12);
-      const bx = p.x - tw / 2;
-      const by = headY - 26;
-      ctx.fillStyle = "#ffffff";
-      drawRoundedRect(bx, by, tw, 15, 5);
-      ctx.fill();
-      ctx.fillStyle = "#0f172a";
-      ctx.fillText(p.bubble, p.x, by + 10.5);
-    }
-    ctx.textAlign = "left";
-  }
-
-  function updateSimulation(dt, time) {
-    staff.forEach(p => {
-      p.bubbleTimer -= dt;
-      if (p.bubbleTimer <= 0) {
-        p.bubbleTimer = 4 + (p.id % 4);
-        const pool = p.mode === "RESTING" ? (p.restSpot && p.restSpot.x > 740 ? LINES.OLAHRAGA : LINES.NGOPI) : LINES[p.homeRoom];
-        p.bubble = pool[Math.floor((time + p.id) % pool.length)];
-      }
-
-      if (!isRestMode && p.isCoordinator && p.mode === "WORK") {
-        p.mode = "WALK_COORD";
-        p.targetX = p.id === 1 ? 560 : 210;
-        p.targetY = p.id === 1 ? 155 : 275;
-      }
-
-      const dx = p.targetX - p.x;
-      const dy = p.targetY - p.y;
-      const dist = Math.hypot(dx, dy);
-      const speed = 24;
-
-      if (dist > 2) {
-        p.x += (dx / dist) * speed * dt;
-        p.y += (dy / dist) * speed * dt;
-      } else if (p.mode === "WALK_COORD") {
-        if (Math.abs(p.x - p.deskX) < 4 && Math.abs(p.y - p.deskY) < 4) p.mode = "WORK";
-        else { p.targetX = p.deskX; p.targetY = p.deskY; }
-      } else if (p.mode === "WALK_REST") {
-        p.mode = "RESTING";
-      } else if (p.mode === "WALK_BACK") {
-        p.mode = "WORK";
-      }
-    });
-
-    if (pulsePacket > 0) pulsePacket = Math.max(0, pulsePacket - dt * 0.45);
-  }
-
-  function renderFrame(time) {
-    if (!canvas || !ctx) return;
-    const parent = canvas.parentElement;
-    const w = parent ? parent.clientWidth : 400;
-    const h = parent ? parent.clientHeight : 400;
-    ctx.clearRect(0, 0, w, h);
-
-    const scaleBase = Math.min(w / 960, h / 460) * camZoom;
-    const offsetX = w / 2 - (480 - camPanX) * scaleBase;
-    const offsetY = h / 2 - (230 - camPanY) * scaleBase;
-
-    ctx.save();
-    ctx.translate(offsetX, offsetY);
-    ctx.scale(scaleBase, scaleBase);
-
-    ROOMS.forEach(drawRoom);
-
-    if (pulsePacket > 0) {
-      const px = 140 + (1 - pulsePacket) * 660;
-      const py = 120 + Math.sin((1 - pulsePacket) * Math.PI) * 90;
-      ctx.fillStyle = "#34d399";
-      ctx.beginPath();
-      ctx.arc(px, py, 8, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    staff.forEach(p => drawBoneka3D(p, time));
-    ctx.restore();
-  }
-
-  function screenToWorld(clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    const sx = clientX - rect.left;
-    const sy = clientY - rect.top;
-    const scaleBase = Math.min(rect.width / 960, rect.height / 460) * camZoom;
-    const offsetX = rect.width / 2 - (480 - camPanX) * scaleBase;
-    const offsetY = rect.height / 2 - (230 - camPanY) * scaleBase;
-    return { x: (sx - offsetX) / scaleBase, y: (sy - offsetY) / scaleBase };
-  }
-
-  if (canvas) {
-    canvas.addEventListener("pointerdown", e => {
-      dragging = true;
-      dragMoved = false;
-      lastPointer = { x: e.clientX, y: e.clientY };
-    });
-
-    window.addEventListener("pointermove", e => {
-      if (!dragging) return;
-      const dx = e.clientX - lastPointer.x;
-      const dy = e.clientY - lastPointer.y;
-      if (Math.hypot(dx, dy) > 5) dragMoved = true;
-      lastPointer = { x: e.clientX, y: e.clientY };
-      const rect = canvas.getBoundingClientRect();
-      const scaleBase = Math.min(rect.width / 960, rect.height / 460) * camZoom;
-      camPanX += dx / scaleBase;
-      camPanY += dy / scaleBase;
-    });
-
-    window.addEventListener("pointerup", e => {
-      if (!dragging) return;
-      dragging = false;
-      if (!dragMoved) {
-        const pt = screenToWorld(e.clientX, e.clientY);
-        const hit = ROOMS.find(r => r.id !== "ALL" && pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h);
-        if (hit) focusRoom(hit.id);
-      }
-    });
-  }
-
-  const syncBtn = document.getElementById("syncJsonBtn");
-  if (syncBtn) syncBtn.addEventListener("click", loadRemoteState);
-
-  const modeBtn = document.getElementById("modeToggleBtn");
-  if (modeBtn) modeBtn.addEventListener("click", () => setRestMode(!isRestMode));
-
-  const resetZoomBtn = document.getElementById("resetZoomBtn");
-  if (resetZoomBtn) resetZoomBtn.addEventListener("click", () => focusRoom("ALL"));
-
-  const zoomInBtn = document.getElementById("zoomInBtn");
-  if (zoomInBtn) zoomInBtn.addEventListener("click", () => { camZoom = Math.min(2.6, camZoom + 0.25); });
-
-  const zoomOutBtn = document.getElementById("zoomOutBtn");
-  if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => { camZoom = Math.max(0.75, camZoom - 0.25); });
-
-  const zoomResetBtn = document.getElementById("zoomResetBtn");
-  if (zoomResetBtn) zoomResetBtn.addEventListener("click", () => focusRoom("ALL"));
+  document.getElementById("syncJsonBtn").addEventListener("click", syncJson);
+  document.getElementById("modeToggleBtn").addEventListener("click", () => setRestMode(!isRestMode));
+  document.getElementById("resetFocusBtn").addEventListener("click", () => focusRoom("ALL"));
+  document.getElementById("zoomInBtn").addEventListener("click", () => { camZoom = Math.min(2.4, camZoom + 0.25); });
+  document.getElementById("zoomOutBtn").addEventListener("click", () => { camZoom = Math.max(0.65, camZoom - 0.25); });
+  document.getElementById("zoomResetBtn").addEventListener("click", () => focusRoom("ALL"));
 
   document.querySelectorAll(".nav-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      const target = btn.getAttribute("data-page");
+      const page = btn.getAttribute("data-page");
       document.querySelectorAll(".page-panel").forEach(p => p.classList.remove("active"));
-      const panel = document.getElementById("page-" + target);
-      if (panel) panel.classList.add("active");
-      if (target === "kantor") resizeCanvas();
+      document.getElementById("page-" + page).classList.add("active");
+      if (page === "kantor") onResize();
     });
   });
 
-  const sendTaskBtn = document.getElementById("sendTaskBtn");
-  if (sendTaskBtn) {
-    sendTaskBtn.addEventListener("click", () => {
-      const input = document.getElementById("taskInput");
-      const val = input ? input.value.trim() : "";
-      if (!val) return;
-      if (!Array.isArray(liveState.tasks)) liveState.tasks = [];
-      liveState.tasks.unshift({
-        id: "task-" + Date.now(),
-        title: val,
-        room: document.getElementById("taskRoom").value,
-        priority: document.getElementById("taskPrio").value,
-        status: "Aktif"
-      });
-      input.value = "";
-      renderUIState();
+  document.getElementById("sendTaskBtn").addEventListener("click", () => {
+    const val = document.getElementById("taskInput").value.trim();
+    if (!val) return;
+    liveState.tasks.unshift({
+      title: val,
+      room: document.getElementById("taskRoom").value,
+      priority: document.getElementById("taskPrio").value,
+      status: "Aktif"
     });
+    document.getElementById("taskInput").value = "";
+    renderUI();
+  });
+
+  document.getElementById("accScriptBtn").addEventListener("click", () => {
+    liveState.pending_approval.approved = true;
+    renderUI();
+    document.querySelector('.nav-btn[data-page="kantor"]').click();
+  });
+
+  document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(liveState, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "state.json"; a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  function onResize() {
+    const w = container.clientWidth || 360;
+    const h = Math.max(240, container.clientHeight || 420);
+    const asp = w / h;
+    camera.left = (-frustumSize * asp) / 2;
+    camera.right = (frustumSize * asp) / 2;
+    camera.top = frustumSize / 2;
+    camera.bottom = -frustumSize / 2;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
   }
 
-  const accScriptBtn = document.getElementById("accScriptBtn");
-  if (accScriptBtn) {
-    accScriptBtn.addEventListener("click", () => {
-      pulsePacket = 1;
-      if (!liveState.pending_approval) liveState.pending_approval = {};
-      liveState.pending_approval.approved = true;
-      renderUIState();
-      const kantorTab = document.querySelector('.nav-btn[data-page="kantor"]');
-      if (kantorTab) kantorTab.click();
+  function projectToScreen(v) {
+    const p = v.clone().project(camera);
+    const w = container.clientWidth || 360;
+    const h = container.clientHeight || 420;
+    return { x: (p.x * 0.5 + 0.5) * w, y: (-p.y * 0.5 + 0.5) * h, visible: p.z < 1 };
+  }
+
+  buildRoomChips();
+  updateLegend();
+  renderUI();
+  syncJson();
+  window.addEventListener("resize", onResize);
+
+  let last = performance.now();
+  function animate(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    const t = now / 1000;
+    last = now;
+
+    camLookTarget.lerp(camTarget, 0.12);
+    camera.position.set(camLookTarget.x + 14 / camZoom, 15 / camZoom, camLookTarget.z + 14 / camZoom);
+    camera.lookAt(camLookTarget);
+
+    actors.forEach(a => {
+      if (!isRestMode && a.coord && !a.walking && Math.sin(t * 0.6) > 0.96) {
+        a.targetX = 2.0; a.targetZ = 0.5; a.walking = true;
+      }
+      const dx = a.targetX - a.group.position.x;
+      const dz = a.targetZ - a.group.position.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 0.08) {
+        a.walking = true;
+        a.group.position.x += (dx / dist) * 2.2 * dt;
+        a.group.position.z += (dz / dist) * 2.2 * dt;
+        a.group.rotation.y = Math.atan2(dx, dz);
+        a.legL.rotation.x = Math.sin(t * 10 + a.id) * 0.55;
+        a.legR.rotation.x = -Math.sin(t * 10 + a.id) * 0.55;
+      } else {
+        a.walking = false;
+        a.legL.rotation.x = 0;
+        a.legR.rotation.x = 0;
+        if (!isRestMode && a.coord && Math.hypot(a.group.position.x - a.homeX, a.group.position.z - a.homeZ) > 0.2 && Math.sin(t * 0.6) < -0.92) {
+          a.targetX = a.homeX; a.targetZ = a.homeZ; a.walking = true;
+        }
+      }
+
+      a.timer -= dt;
+      if (a.timer <= 0) {
+        a.timer = 4.5 + (a.id % 3);
+        const pool = a.status === "Ngopi" ? BUBBLES.NGOPI : a.status === "Istirahat" ? BUBBLES.OLAHRAGA : (BUBBLES[a.room] || BUBBLES.EDITOR);
+        a.bubbleEl.textContent = pool[Math.floor((t + a.id) % pool.length)];
+      }
+
+      const sp = projectToScreen(new THREE.Vector3(a.group.position.x, 1.85, a.group.position.z));
+      a.wrapEl.style.left = sp.x + "px";
+      a.wrapEl.style.top = sp.y + "px";
+      a.wrapEl.style.display = sp.visible ? "flex" : "none";
     });
-  }
 
-  const downloadJsonBtn = document.getElementById("downloadJsonBtn");
-  if (downloadJsonBtn) {
-    downloadJsonBtn.addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(liveState, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "state.json";
-      a.click();
-      URL.revokeObjectURL(url);
+    Object.keys(roomLabelEls).forEach(k => {
+      const item = roomLabelEls[k];
+      const sp = projectToScreen(item.pos);
+      item.el.style.left = sp.x + "px";
+      item.el.style.top = sp.y + "px";
+      item.el.style.display = sp.visible ? "block" : "none";
     });
-  }
 
-  buildRoomStrip();
-  resizeCanvas();
-  loadRemoteState();
-  window.addEventListener("resize", resizeCanvas);
-
-  let prev = performance.now();
-  function loop(now) {
-    const dt = Math.min(0.05, (now - prev) / 1000);
-    prev = now;
-    updateSimulation(dt, now / 1000);
-    renderFrame(now / 1000);
-    requestAnimationFrame(loop);
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
   }
-  requestAnimationFrame(loop);
+  requestAnimationFrame(animate);
 })();
 </script>
 </body>
