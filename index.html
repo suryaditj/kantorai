@@ -225,21 +225,21 @@
     EDITOR: ["Pasang teks hook atas", "Atur suara narator", "Cek rasio 9:16"]
   };
 
-  // Posisi duduk: kursi kerja di (r.x±1.1, r.z-0.55), orang di z kursi + 0.04, menghadap meja (face = PI)
+  // Semua karakter punya meja kerja (duduk menghadap meja, face = PI).
   const PI = Math.PI;
   const PEOPLE_CFG = [
-    { name: "Bima", room: "GM", x: -7.3, z: -3.51, face: PI, sit: true, top: "blazer", shirt: 0x334155, tie: 0xb91c1c, pants: 0x1e293b, hair: 0x1f2937, hairStyle: "short", skin: 0xd9a77c, glasses: true, watch: true, badge: true, isFemale: false },
-    { name: "Rani", room: "GM", x: -5.1, z: -3.51, face: PI, sit: true, top: "shirt", shirt: 0xc4b5fd, pants: 0x334155, hair: 0x3b1d14, hairStyle: "bun", skin: 0xf1c6a0, earring: true, badge: true, isFemale: true },
-    { name: "Aldi", room: "INTELIJEN", x: -1.7, z: -3.51, face: PI, sit: true, top: "hoodie", shirt: 0x10b981, pants: 0x0f172a, hair: 0x111827, hairStyle: "spiky", skin: 0xe0b08a, headset: true, isFemale: false },
-    { name: "Tari", room: "INTELIJEN", x: 0.5, z: -3.51, face: PI, sit: true, top: "tshirt", shirt: 0xfb923c, pants: 0x1e293b, hair: 0x451a03, hairStyle: "bob", skin: 0xf5cfa8, glasses: true, badge: true, isFemale: true },
-    { name: "Doni", room: "KURATOR", x: 3.9, z: -3.51, face: PI, sit: true, top: "tshirt", shirt: 0xf472b6, pants: 0x1e293b, hair: 0x18181b, hairStyle: "side", skin: 0xc68e63, headset: true, watch: true, isFemale: false },
-    { name: "Sari", room: "KURATOR", x: 6.1, z: -3.51, face: PI, sit: true, top: "blazer", shirt: 0xeab308, pants: 0x334155, hair: 0x292524, hairStyle: "bun", skin: 0xe8b88f, earring: true, badge: true, isFemale: true },
-    { name: "Maya", room: "NGOPI", x: -7.23, z: 1.57, sit: true, mug: true, top: "shirt", shirt: 0x60a5fa, pants: 0x1e293b, hair: 0x3f1d2b, hairStyle: "bob", skin: 0xf0c29b, earring: true, isFemale: true, rest: true },
-    { name: "Raka", room: "NGOPI", x: -5.17, z: 1.57, sit: true, mug: true, top: "tshirt", shirt: 0xef4444, pants: 0x111827, hair: 0x1c1917, hairStyle: "short", skin: 0xd2996e, watch: true, isFemale: false, rest: true },
-    { name: "Yusuf", room: "NGOPI", x: -7.23, z: 3.63, sit: true, mug: true, top: "hoodie", shirt: 0x0ea5e9, pants: 0x1e293b, hair: 0x27272a, hairStyle: "spiky", skin: 0xb9825a, isFemale: false, rest: true },
-    { name: "Citra", room: "NGOPI", x: -5.17, z: 3.63, sit: true, mug: true, top: "tshirt", shirt: 0xc084fc, pants: 0x334155, hair: 0x31102f, hairStyle: "bun", skin: 0xf3cba5, earring: true, isFemale: true, rest: true },
-    { name: "Gilang", room: "OLAHRAGA", x: -2.5, z: 2.6, face: PI / 2, paddle: true, top: "tshirt", shirt: 0xf59e0b, pants: 0x1f2937, hair: 0x111827, hairStyle: "side", skin: 0xdba57b, watch: true, isFemale: false, rest: true },
-    { name: "Teguh", room: "EDITOR", x: 3.9, z: 2.09, face: PI, sit: true, top: "shirt", shirt: 0x2dd4bf, tie: 0x1d4ed8, pants: 0x0f172a, hair: 0x1f2937, hairStyle: "short", skin: 0xd8a37a, glasses: true, headset: true, badge: true, isFemale: false, coord: true }
+    { name: "Bima", room: "GM", x: -7.3, z: -3.51, face: PI, top: "blazer", shirt: 0x334155, tie: 0xb91c1c, pants: 0x1e293b, hair: 0x1f2937, hairStyle: "short", skin: 0xd9a77c, glasses: true, watch: true, badge: true, isFemale: false },
+    { name: "Rani", room: "GM", x: -5.1, z: -3.51, face: PI, top: "shirt", shirt: 0xc4b5fd, pants: 0x334155, hair: 0x3b1d14, hairStyle: "bun", skin: 0xf1c6a0, earring: true, badge: true, isFemale: true },
+    { name: "Aldi", room: "INTELIJEN", x: -1.7, z: -3.51, face: PI, top: "hoodie", shirt: 0x10b981, pants: 0x0f172a, hair: 0x111827, hairStyle: "spiky", skin: 0xe0b08a, headset: true, isFemale: false },
+    { name: "Tari", room: "INTELIJEN", x: 0.5, z: -3.51, face: PI, top: "tshirt", shirt: 0xfb923c, pants: 0x1e293b, hair: 0x451a03, hairStyle: "bob", skin: 0xf5cfa8, glasses: true, badge: true, isFemale: true },
+    { name: "Citra", room: "INTELIJEN", x: -1.7, z: -1.36, face: PI, top: "tshirt", shirt: 0xc084fc, pants: 0x334155, hair: 0x31102f, hairStyle: "bun", skin: 0xf3cba5, earring: true, isFemale: true },
+    { name: "Gilang", room: "INTELIJEN", x: 0.5, z: -1.36, face: PI, top: "tshirt", shirt: 0xf59e0b, pants: 0x1f2937, hair: 0x111827, hairStyle: "side", skin: 0xdba57b, watch: true, isFemale: false },
+    { name: "Doni", room: "KURATOR", x: 3.9, z: -3.51, face: PI, top: "tshirt", shirt: 0xf472b6, pants: 0x1e293b, hair: 0x18181b, hairStyle: "side", skin: 0xc68e63, headset: true, watch: true, isFemale: false },
+    { name: "Sari", room: "KURATOR", x: 6.1, z: -3.51, face: PI, top: "blazer", shirt: 0xeab308, pants: 0x334155, hair: 0x292524, hairStyle: "bun", skin: 0xe8b88f, earring: true, badge: true, isFemale: true },
+    { name: "Teguh", room: "EDITOR", x: 3.9, z: 2.09, face: PI, top: "shirt", shirt: 0x2dd4bf, tie: 0x1d4ed8, pants: 0x0f172a, hair: 0x1f2937, hairStyle: "short", skin: 0xd8a37a, glasses: true, headset: true, badge: true, isFemale: false },
+    { name: "Maya", room: "EDITOR", x: 6.1, z: 2.09, face: PI, top: "shirt", shirt: 0x60a5fa, pants: 0x1e293b, hair: 0x3f1d2b, hairStyle: "bob", skin: 0xf0c29b, earring: true, isFemale: true },
+    { name: "Raka", room: "EDITOR", x: 3.9, z: 4.24, face: PI, top: "tshirt", shirt: 0xef4444, pants: 0x111827, hair: 0x1c1917, hairStyle: "short", skin: 0xd2996e, watch: true, isFemale: false },
+    { name: "Yusuf", room: "EDITOR", x: 6.1, z: 4.24, face: PI, top: "hoodie", shirt: 0x0ea5e9, pants: 0x1e293b, hair: 0x27272a, hairStyle: "spiky", skin: 0xb9825a, isFemale: false }
   ];
 
   let liveState = {
@@ -638,9 +638,11 @@
       box(sofa, 0.18, 0.3, 0.8, -0.9, 0.45, 0, 0x334155, { r: 0.9 }); box(sofa, 0.18, 0.3, 0.8, 0.9, 0.45, 0, 0x334155, { r: 0.9 });
       box(sofa, 0.35, 0.3, 0.1, -0.5, 0.58, 0.18, 0xf59e0b, { r: 0.9, rx: -0.2 });
     } else if (r.id === "INTELIJEN") {
-      rug(r.x, r.z - 0.4, 4.6, 2.4, 0x16324f);
+      rug(r.x, r.z - 0.2, 4.6, 3.6, 0x16324f);
       workstation(r, -1.1, -1.15, "heat", true);
       workstation(r, 1.1, -1.15, "chart", true);
+      workstation(r, -1.1, 1.0, "code", true);
+      workstation(r, 1.1, 1.0, "video", false);
       wallScreen(r.x - 2.5, r.z + 0.4, screenTex("heat"));
       plant(r.x + 2.2, r.z + 2.0, 1, true);
       const dis = grp(r.x - 2.2, r.z + 2.0, 0);
@@ -665,7 +667,6 @@
       box(pr, 0.5, 0.8, 0.5, 0, 0.4, 0, 0x475569); box(pr, 0.4, 0.22, 0.36, 0, 0.92, 0, 0xe5e7eb); box(pr, 0.3, 0.02, 0.2, 0, 1.04, 0.05, 0xffffff);
       plant(r.x - 2.2, r.z + 2.0, 1.1, true);
     } else if (r.id === "NGOPI") {
-      // meja bundar
       cyl(scene, 0.82, 0.82, 0.04, r.x, 0.82, r.z, 0xf1f5f9, { r: 0.3, seg: 32 });
       cyl(scene, 0.06, 0.06, 0.72, r.x, 0.44, r.z, 0x64748b, { m: 0.6 });
       cyl(scene, 0.3, 0.3, 0.03, r.x, 0.09, r.z, 0x64748b, { m: 0.6 });
@@ -677,7 +678,6 @@
       cyl(scene, 0.14, 0.14, 0.012, r.x, 0.85, r.z, 0xf8fafc, { seg: 20 });
       for (let i = 0; i < 4; i++) sph(scene, 0.04, r.x + Math.cos(i * 1.6) * 0.06, 0.88, r.z + Math.sin(i * 1.6) * 0.06, i % 2 ? 0xb45309 : 0xf59e0b, { sy: 0.7, seg: 8 });
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (p) { stool(r.x + p[0] * 1.03, r.z + p[1] * 1.03); });
-      // counter & kitchen di dinding kiri
       const ct = grp(r.x - 2.35, r.z + 0.5, 0);
       box(ct, 0.55, 0.85, 2.4, 0, 0.43, 0, 0x475569); box(ct, 0.6, 0.05, 2.45, 0, 0.88, 0, 0x1f2937, { r: 0.3 });
       for (let i = 0; i < 4; i++) box(ct, 0.01, 0.12, 0.012, 0.28, 0.55, -0.9 + i * 0.6, 0xe2e8f0);
@@ -697,21 +697,20 @@
       [[-1.05, -0.55], [1.05, -0.55], [-1.05, 0.55], [1.05, 0.55]].forEach(function (p) { box(t, 0.06, 0.74, 0.06, p[0], 0.37, p[1], 0x1f2937, { m: 0.5 }); });
       box(t, 0.015, 0.15, 1.44, 0, 0.87, 0, 0xf8fafc, { op: 0.8 });
       box(t, 0.05, 0.17, 0.04, 0, 0.87, 0.74, 0x111827); box(t, 0.05, 0.17, 0.04, 0, 0.87, -0.74, 0x111827);
-      cyl(t, 0.07, 0.07, 0.012, 0.9, 0.795, 0.3, 0x2563eb, { rx: 0, seg: 16 });
+      cyl(t, 0.07, 0.07, 0.012, 0.9, 0.795, 0.3, 0x2563eb, { seg: 16 });
       cyl(t, 0.07, 0.07, 0.012, 0.8, 0.795, -0.35, 0xdc2626, { seg: 16 });
       sph(t, 0.02, 0.2, 0.81, 0.1, 0xffffff, { seg: 8 });
-      // rak dumbbell
       const rk = grp(r.x + 0.2, r.z - 2.2, 0);
       box(rk, 1.5, 0.05, 0.35, 0, 0.35, 0, 0x1f2937, { m: 0.5 }); box(rk, 1.5, 0.05, 0.35, 0, 0.7, 0, 0x1f2937, { m: 0.5 });
       [-0.65, 0.65].forEach(function (x) { box(rk, 0.05, 0.72, 0.35, x, 0.36, 0, 0x1f2937, { m: 0.5 }); });
       for (let i = 0; i < 5; i++) {
         [0.37, 0.72].forEach(function (y) {
-          const c = cyl(rk, 0.015, 0.015, 0.22, -0.5 + i * 0.25, y + 0.04, 0, 0x94a3b8, { rx: PI / 2, m: 0.7, seg: 8 });
+          cyl(rk, 0.015, 0.015, 0.22, -0.5 + i * 0.25, y + 0.04, 0, 0x94a3b8, { rx: PI / 2, m: 0.7, seg: 8 });
           sph(rk, 0.05 + i * 0.006, -0.5 + i * 0.25, y + 0.04, 0.1, 0x111827, { seg: 10 }); sph(rk, 0.05 + i * 0.006, -0.5 + i * 0.25, y + 0.04, -0.1, 0x111827, { seg: 10 });
         });
       }
       sph(scene, 0.32, r.x + 2.1, 0.38, r.z + 1.9, 0x2563eb, { r: 0.4 });
-      [0, 1, 2].forEach(function (i) { cyl(scene, 0.09, 0.09, 0.6, r.x - 2.5 + i * 0.2, 0.15, r.z - 2.3, [0x7c3aed, 0x10b981, 0xf43f5e][i], { rz: 0, rx: PI / 2, seg: 12 }); });
+      [0, 1, 2].forEach(function (i) { cyl(scene, 0.09, 0.09, 0.6, r.x - 2.5 + i * 0.2, 0.15, r.z - 2.3, [0x7c3aed, 0x10b981, 0xf43f5e][i], { rx: PI / 2, seg: 12 }); });
       cyl(scene, 0.04, 0.035, 0.22, r.x - 2.0, 0.17, r.z - 2.3, 0x38bdf8, { op: 0.7, seg: 10 });
       plant(r.x - 2.2, r.z + 2.0, 1, false);
     }
@@ -723,7 +722,8 @@
     roomLabelEls[r.id] = { el: tag, pos: new THREE.Vector3(r.x, 2.1, r.z - r.d / 2 + 0.3) };
   });
 
-  [[-3.4, 0.0], [2.3, 0.1], [8.3, 5.3], [8.4, -5.3], [-8.4, -5.4]].forEach(function (p) { plant(p[0], p[1], 0.9, true); });
+  // Tanaman pojok (lorong tengah dibiarkan kosong untuk jalan)
+  [[8.3, 5.3], [8.4, -5.3], [-8.4, -5.4]].forEach(function (p) { plant(p[0], p[1], 0.9, true); });
 
   // ===== Figurin manusia realistis =====
   const whiteM = mat(0xf8fafc, { r: 0.6 });
@@ -738,7 +738,7 @@
     const skin = mat(cfg.skin, { r: 0.55 });
     const skinDark = mat(new THREE.Color(cfg.skin).multiplyScalar(0.88).getHex(), { r: 0.55 });
     const shirt = mat(cfg.shirt, { r: 0.7 });
-    const jacket = mat(cfg.top === "blazer" ? cfg.shirt : cfg.shirt, { r: 0.75 });
+    const jacket = mat(cfg.shirt, { r: 0.75 });
     const pants = mat(cfg.pants, { r: 0.75 });
     const hair = mat(cfg.hair, { r: 0.45 });
     const shoeM = mat(0x111827, { r: 0.45 });
@@ -758,21 +758,18 @@
     }
     const legL = makeLeg(-1), legR = makeLeg(1);
 
-    // panggul, sabuk
     const pelvis = mk(new THREE.CylinderGeometry(0.15, 0.16, 0.18, 18), pants, 0, 0.86, 0);
     pelvis.scale.set(F ? 1.25 : 1.15, 1, 0.75); group.add(pelvis);
     const belt = mk(new THREE.CylinderGeometry(0.156, 0.156, 0.03, 18), mat(0x1c1917, { r: 0.4 }), 0, 0.95, 0);
     belt.scale.set(F ? 1.05 : 1.2, 1, 0.76); group.add(belt);
     group.add(mk(new THREE.BoxGeometry(0.035, 0.03, 0.01), mat(0xd4d4d8, { m: 0.8, r: 0.3 }), 0, 0.95, 0.12));
 
-    // badan
     const torsoMat = cfg.top === "blazer" ? jacket : shirt;
     const torso = mk(new THREE.CylinderGeometry(0.165, 0.145, 0.47, 20), torsoMat, 0, 1.15, 0);
     torso.scale.set(F ? 1.05 : 1.2, 1, 0.72); group.add(torso);
     [-1, 1].forEach(function (s) { group.add(mk(new THREE.SphereGeometry(0.058, 12, 10), cfg.top === "tshirt" ? shirt : sleeveMat, s * (F ? 0.205 : 0.235), 1.33, 0)); });
     group.add(mk(new THREE.CylinderGeometry(0.045, 0.05, 0.1, 12), skin, 0, 1.43, 0));
 
-    // kerah / bagian atas
     const zf = 0.125;
     if (cfg.top === "shirt" || cfg.top === "blazer") {
       const col = mk(new THREE.TorusGeometry(0.056, 0.016, 8, 16), whiteM, 0, 1.385, 0.0); col.rotation.x = PI / 2; group.add(col);
@@ -793,14 +790,12 @@
     } else {
       const crew = mk(new THREE.TorusGeometry(0.056, 0.012, 8, 16), mat(new THREE.Color(cfg.shirt).multiplyScalar(0.8).getHex(), { r: 0.7 }), 0, 1.385, 0); crew.rotation.x = PI / 2; group.add(crew);
     }
-    // ID card & lanyard
     if (cfg.badge) {
       [-1, 1].forEach(function (s) { const ln = mk(new THREE.BoxGeometry(0.012, 0.27, 0.006), mat(0xef4444), s * 0.03, 1.245, zf + 0.012); ln.rotation.z = s * 0.235; group.add(ln); });
       group.add(mk(new THREE.BoxGeometry(0.07, 0.1, 0.008), whiteM, 0, 1.07, zf + 0.016));
       group.add(mk(new THREE.BoxGeometry(0.07, 0.025, 0.009), mat(0x6366f1), 0, 1.105, zf + 0.017));
     }
 
-    // lengan
     function makeArm(sx) {
       const sh = new THREE.Group(); sh.position.set(sx * (F ? 0.205 : 0.235), 1.33, 0);
       const longSleeve = cfg.top !== "tshirt";
@@ -820,18 +815,15 @@
     }
     const armL = makeArm(-1), armR = makeArm(1);
 
-    if (cfg.mug) {
-      const mg = new THREE.Group(); mg.position.set(0, -0.3, 0.05);
-      mg.add(mk(new THREE.CylinderGeometry(0.032, 0.029, 0.075, 12), mat(0xf8fafc, { r: 0.3 }), 0, 0, 0));
-      mg.add(mk(new THREE.CylinderGeometry(0.028, 0.028, 0.004, 12), mat(0x3b1d0e), 0, 0.036, 0));
-      armR.el.add(mg);
-    }
-    if (cfg.paddle) {
-      const pd = new THREE.Group(); pd.position.set(0, -0.3, 0.02);
-      const h = mk(new THREE.CylinderGeometry(0.009, 0.009, 0.09, 8), mat(0xb08968), 0, 0, 0.04); h.rotation.x = PI / 2; pd.add(h);
-      const bl = mk(new THREE.CylinderGeometry(0.075, 0.075, 0.012, 20), mat(0xdc2626, { r: 0.5 }), 0, 0, 0.13); bl.rotation.z = PI / 2; pd.add(bl);
-      armR.el.add(pd);
-    }
+    // Gelas kopi & bet pingpong (disembunyikan, dimunculkan saat istirahat)
+    const mugG = new THREE.Group(); mugG.position.set(0, -0.3, 0.05); mugG.visible = false;
+    mugG.add(mk(new THREE.CylinderGeometry(0.032, 0.029, 0.075, 12), mat(0xf8fafc, { r: 0.3 }), 0, 0, 0));
+    mugG.add(mk(new THREE.CylinderGeometry(0.028, 0.028, 0.004, 12), mat(0x3b1d0e), 0, 0.036, 0));
+    armR.el.add(mugG);
+    const padG = new THREE.Group(); padG.position.set(0, -0.3, 0.02); padG.visible = false;
+    const pdh = mk(new THREE.CylinderGeometry(0.009, 0.009, 0.09, 8), mat(0xb08968), 0, 0, 0.04); pdh.rotation.x = PI / 2; padG.add(pdh);
+    const pdb = mk(new THREE.CylinderGeometry(0.075, 0.075, 0.012, 20), mat(0xdc2626, { r: 0.5 }), 0, 0, 0.13); pdb.rotation.z = PI / 2; padG.add(pdb);
+    armR.el.add(padG);
 
     // kepala
     const headGroup = new THREE.Group(); headGroup.position.set(0, 1.56, 0);
@@ -839,17 +831,18 @@
     const jaw = mk(new THREE.SphereGeometry(0.075, 16, 12), skin, 0, -0.07, 0.025); jaw.scale.set(1, 0.85, 0.95); headGroup.add(jaw);
     [-1, 1].forEach(function (s) {
       const ear = mk(new THREE.SphereGeometry(0.022, 10, 8), skinDark, s * 0.108, -0.005, 0.0); ear.scale.set(0.5, 1, 0.7); headGroup.add(ear);
-      // mata
       const eg = new THREE.Group(); eg.position.set(s * 0.043, 0.018, 0.098);
       const ew = mk(new THREE.SphereGeometry(0.02, 12, 10), whiteM, 0, 0, 0); ew.scale.set(1, 0.8, 0.6); eg.add(ew);
       eg.add(mk(new THREE.SphereGeometry(0.0125, 10, 8), mat(0x3b2416, { r: 0.3 }), 0, 0, 0.009));
       eg.add(mk(new THREE.SphereGeometry(0.0075, 8, 8), mat(0x000000, { r: 0.2 }), 0, 0, 0.014));
-      eg.add(new THREE.Mesh(new THREE.SphereGeometry(0.003, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }))).position.set(0.004, 0.004, 0.0185);
+      const hl = new THREE.Mesh(new THREE.SphereGeometry(0.003, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      hl.position.set(0.004, 0.004, 0.0185); eg.add(hl);
       const lid = mk(new THREE.SphereGeometry(0.021, 10, 8), skin, 0, 0.008, 0.002); lid.scale.set(1, 0.42, 0.65); eg.add(lid);
       headGroup.add(eg);
       const brow = mk(new THREE.BoxGeometry(0.042, F ? 0.005 : 0.008, 0.01), hair, s * 0.043, F ? 0.047 : 0.045, 0.104); brow.rotation.z = -s * 0.12; headGroup.add(brow);
       if (F) headGroup.add(mk(new THREE.BoxGeometry(0.038, 0.004, 0.008), mat(0x111111), s * 0.043, 0.034, 0.102));
-      headGroup.add(mk(new THREE.SphereGeometry(0.02, 8, 8), mat(0xf472b6, { op: 0.3 }), s * 0.07, -0.03, 0.088)).scale.set(1, 0.7, 0.3);
+      const ck = mk(new THREE.SphereGeometry(0.02, 8, 8), mat(0xf472b6, { op: 0.3 }), s * 0.07, -0.03, 0.088);
+      ck.scale.set(1, 0.7, 0.3); ck.castShadow = false; headGroup.add(ck);
       if (cfg.earring) headGroup.add(mk(new THREE.SphereGeometry(0.008, 8, 8), mat(0xfbbf24, { m: 0.9, r: 0.2 }), s * 0.11, -0.04, 0.005));
     });
     const nose = mk(new THREE.SphereGeometry(0.014, 10, 8), skinDark, 0, -0.018, 0.113); nose.scale.set(0.9, 1.1, 1.1); headGroup.add(nose);
@@ -876,7 +869,6 @@
       const sw = mk(new THREE.BoxGeometry(0.13, 0.04, 0.09), hair, 0.04, 0.115, 0.07); sw.rotation.z = -0.3; sw.rotation.x = 0.3; headGroup.add(sw);
     }
 
-    // aksesori kepala
     if (cfg.glasses) {
       const gm = mat(0x111827, { r: 0.3, m: 0.5 });
       [-1, 1].forEach(function (s) {
@@ -899,17 +891,12 @@
 
     group.add(headGroup);
     scene.add(group);
-    return { group: group, legL: legL, legR: legR, armL: armL, armR: armR, headGroup: headGroup };
+    return { group: group, legL: legL, legR: legR, armL: armL, armR: armR, headGroup: headGroup, mugG: mugG, padG: padG };
   }
 
   const actors = PEOPLE_CFG.map(function (cfg, i) {
     const rig = createFigurine(cfg);
-    const sitInit = cfg.sit ? 1 : 0;
-    rig.group.position.y = 0.06 - 0.31 * sitInit;
-    if (cfg.room === "NGOPI") {
-      const rr = ROOMS.find(function (q) { return q.id === "NGOPI"; });
-      rig.group.rotation.y = Math.atan2(rr.x - cfg.x, rr.z - cfg.z);
-    }
+    rig.group.position.y = 0.06 - 0.31;
     const faceYaw = rig.group.rotation.y;
 
     const wrap = document.createElement("div");
@@ -926,17 +913,104 @@
     labelsLayer.appendChild(wrap);
 
     return Object.assign({}, cfg, rig, {
-      id: i, homeX: cfg.x, homeZ: cfg.z, faceYaw: faceYaw,
-      targetX: cfg.x, targetZ: cfg.z, walking: false, sitAmt: sitInit,
-      bubbleEl: bubble, wrapEl: wrap, timer: 2 + (i % 4),
-      status: cfg.room === "OLAHRAGA" ? "Istirahat" : cfg.rest ? "Ngopi" : "Kerja"
+      id: i, homeX: cfg.x, homeZ: cfg.z, faceYaw: faceYaw, stayYaw: faceYaw,
+      path: [], dest: null, loc: "home", wander: false, waitT: 0, slotPaddle: false,
+      sitAmt: 1, status: "Kerja", destStatus: "Kerja",
+      bubbleEl: bubble, wrapEl: wrap, timer: 2 + (i % 4)
     });
   });
+
+  // ===== Rute jalan lewat lorong tengah =====
+  const AISLE_Z = -0.2;
+  const CORR = { GM: 1.7, KURATOR: 1.7, INTELIJEN: 0, EDITOR: 0 };
+  const VISIT = {
+    GM: { x: -4.5, z: -2.5 },
+    INTELIJEN: { x: -0.6, z: -2.8 },
+    KURATOR: { x: 6.7, z: -2.5 },
+    EDITOR: { x: 5.0, z: 2.6 }
+  };
+  const NGO_SLOTS = [[-1.75, -0.9], [1.75, -0.9], [-1.75, 0.3], [1.75, 0.3], [-1.75, 1.5], [1.75, 1.5]];
+  const OLA_SLOTS = [[-1.9, -0.3], [1.9, -0.3], [-1.9, 0.5], [1.9, 0.5], [-1.9, 1.4], [1.9, 1.4]];
+
+  function roomById(id) { return ROOMS.find(function (q) { return q.id === id; }); }
+  function corrX(a) {
+    const r = roomById(a.room), c = CORR[a.room] || 0;
+    return r.x + (c ? (a.homeX < r.x ? -c : c) : 0);
+  }
+  function bubblePool(a) {
+    return a.status === "Ngopi" ? BUBBLES.NGOPI : a.status === "Istirahat" ? BUBBLES.OLAHRAGA : (BUBBLES[a.room] || BUBBLES.EDITOR);
+  }
+  function refreshBubble(a) {
+    const p = bubblePool(a);
+    a.bubbleEl.textContent = p[Math.floor(Math.random() * p.length)];
+  }
+
+  let wanderCap = 1;
+  function arrive(a) {
+    const d = a.dest;
+    a.loc = d.loc;
+    a.status = a.destStatus;
+    if (d.yaw !== undefined) a.stayYaw = d.yaw;
+    if (d.loc === "visit") a.waitT = 4 + Math.random() * 3;
+    if (d.loc === "home") {
+      if (a.wander) wanderCap = Math.random() < 0.6 ? 2 : 1;
+      a.wander = false;
+    }
+    refreshBubble(a);
+  }
+
+  function routeTo(a, dest, status) {
+    const px = a.group.position.x, pz = a.group.position.z;
+    const pts = [];
+    if (a.loc === "home") {
+      const cx = corrX(a);
+      pts.push({ x: cx, z: a.homeZ });
+      pts.push({ x: cx, z: AISLE_Z });
+    } else {
+      pts.push({ x: px, z: AISLE_Z });
+    }
+    pts.push({ x: dest.entryX, z: AISLE_Z });
+    if (dest.loc === "home") {
+      pts.push({ x: dest.entryX, z: a.homeZ });
+      pts.push({ x: a.homeX, z: a.homeZ });
+    } else {
+      pts.push({ x: dest.x, z: dest.z });
+    }
+    const out = [];
+    let cx = px, cz = pz;
+    pts.forEach(function (p) {
+      if (Math.hypot(p.x - cx, p.z - cz) > 0.05) { out.push(p); cx = p.x; cz = p.z; }
+    });
+    a.path = out;
+    a.dest = dest;
+    a.destStatus = status;
+    a.status = "Jalan";
+    a.loc = "away";
+    a.slotPaddle = !!dest.paddle;
+    if (!out.length) arrive(a);
+  }
+
+  function routeHome(a) {
+    routeTo(a, { loc: "home", entryX: corrX(a) }, "Kerja");
+  }
+
+  function startWander() {
+    const cands = actors.filter(function (a) {
+      return a.loc === "home" && !a.path.length && !a.wander && a.sitAmt > 0.95 && a.status === "Kerja";
+    });
+    if (!cands.length) return;
+    const a = cands[Math.floor(Math.random() * cands.length)];
+    const rooms = Object.keys(VISIT).filter(function (k) { return k !== a.room; });
+    const rk = rooms[Math.floor(Math.random() * rooms.length)];
+    const v = VISIT[rk];
+    a.wander = true;
+    routeTo(a, { loc: "visit", entryX: v.x, x: v.x, z: v.z, yaw: PI }, "Jalan");
+  }
 
   function updateLegend() {
     let kerja = 0, jalan = 0, ngopi = 0, istirahat = 0;
     actors.forEach(function (a) {
-      if (a.walking) jalan++;
+      if (a.status === "Jalan") jalan++;
       else if (a.status === "Ngopi") ngopi++;
       else if (a.status === "Istirahat") istirahat++;
       else kerja++;
@@ -984,33 +1058,28 @@
   function setRestMode(rest) {
     isRestMode = rest;
     const btn = document.getElementById("modeToggleBtn");
+    let ni = 0, oi = 0;
     if (rest) {
       btn.textContent = "💼 Kerja";
       btn.classList.add("resting");
-      actors.forEach(function (a, idx) {
-        if (a.room === "OLAHRAGA") {
-          a.targetX = a.homeX; a.targetZ = a.homeZ; a.status = "Istirahat";
-          a.bubbleEl.textContent = BUBBLES.OLAHRAGA[idx % BUBBLES.OLAHRAGA.length];
-        } else if (idx % 2 === 0) {
-          a.targetX = -6.2 + Math.cos(idx * 1.1) * 2.0;
-          a.targetZ = 2.6 + Math.sin(idx * 1.1) * 1.9;
-          a.walking = true; a.status = "Ngopi";
-          a.bubbleEl.textContent = BUBBLES.NGOPI[idx % BUBBLES.NGOPI.length];
+      actors.forEach(function (a) {
+        a.wander = false;
+        if (a.id % 2 === 0) {
+          const r = roomById("NGOPI"), s = NGO_SLOTS[ni++ % NGO_SLOTS.length];
+          const x = r.x + s[0], z = r.z + s[1];
+          routeTo(a, { loc: "rest", entryX: x, x: x, z: z, yaw: Math.atan2(r.x - x, r.z - z) }, "Ngopi");
         } else {
-          a.targetX = -0.6 + Math.cos(idx * 1.3) * 1.9;
-          a.targetZ = 2.6 + Math.sin(idx * 1.3) * 1.4;
-          a.walking = true; a.status = "Istirahat";
-          a.bubbleEl.textContent = BUBBLES.OLAHRAGA[idx % BUBBLES.OLAHRAGA.length];
+          const r = roomById("OLAHRAGA"), k = oi++ % OLA_SLOTS.length, s = OLA_SLOTS[k];
+          const x = r.x + s[0], z = r.z + s[1];
+          routeTo(a, { loc: "rest", entryX: x, x: x, z: z, yaw: Math.atan2(r.x - x, r.z - z), paddle: k < 2 }, "Istirahat");
         }
       });
     } else {
       btn.textContent = "☕ Istirahat";
       btn.classList.remove("resting");
-      actors.forEach(function (a, idx) {
-        a.targetX = a.homeX; a.targetZ = a.homeZ; a.walking = true;
-        a.status = a.room === "OLAHRAGA" ? "Istirahat" : a.rest ? "Ngopi" : "Kerja";
-        const pool = BUBBLES[a.room] || BUBBLES.EDITOR;
-        a.bubbleEl.textContent = pool[idx % pool.length];
+      actors.forEach(function (a) {
+        a.wander = false;
+        if (!(a.loc === "home" && !a.path.length)) routeHome(a);
       });
     }
     updateLegend();
@@ -1149,12 +1218,12 @@
   window.addEventListener("resize", onResize);
 
   let last = performance.now();
+  let wanderChk = 2.5, legendT = 0;
   function animate(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     const t = now / 1000;
     last = now;
 
-    // kamera: zoom ortografik sungguhan
     camLookTarget.lerp(camTarget, 0.12);
     camera.position.set(camLookTarget.x + 14, 15, camLookTarget.z + 14);
     camera.lookAt(camLookTarget);
@@ -1162,35 +1231,50 @@
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
 
-    // jam dinding
     const d = new Date();
     const mn = d.getMinutes() + d.getSeconds() / 60;
     const hr = (d.getHours() % 12) + mn / 60;
     hourPivot.rotation.z = -hr / 12 * 2 * PI;
     minPivot.rotation.z = -mn / 60 * 2 * PI;
 
+    // Jam kerja: 1-2 orang bergantian jalan ke ruang lain
+    if (!isRestMode) {
+      wanderChk -= dt;
+      if (wanderChk <= 0) {
+        wanderChk = 1.5;
+        const active = actors.filter(function (x) { return x.wander; }).length;
+        if (active < wanderCap) startWander();
+      }
+      actors.forEach(function (a) {
+        if (a.wander && a.loc === "visit") {
+          a.waitT -= dt;
+          if (a.waitT <= 0) routeHome(a);
+        }
+      });
+    }
+
     actors.forEach(function (a) {
-      if (!isRestMode && a.coord && !a.walking && Math.sin(t * 0.6) > 0.96) {
-        a.targetX = 2.0; a.targetZ = 0.5; a.walking = true;
-      }
-      const dx = a.targetX - a.group.position.x;
-      const dz = a.targetZ - a.group.position.z;
-      const dist = Math.hypot(dx, dz);
-      const atHome = Math.hypot(a.group.position.x - a.homeX, a.group.position.z - a.homeZ) < 0.12;
-      const moving = dist > 0.08;
-
-      if (moving) {
-        a.walking = true;
-        a.group.position.x += (dx / dist) * 2.0 * dt;
-        a.group.position.z += (dz / dist) * 2.0 * dt;
-        a.group.rotation.y = lerpAngle(a.group.rotation.y, Math.atan2(dx, dz), 0.2);
-      } else {
-        a.walking = false;
-        const fy = atHome ? a.faceYaw : a.group.rotation.y;
-        a.group.rotation.y = lerpAngle(a.group.rotation.y, fy, 0.1);
+      let moving = false, dx = 0, dz = 0;
+      if (a.path.length) {
+        const w = a.path[0];
+        dx = w.x - a.group.position.x;
+        dz = w.z - a.group.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist > 0.06) {
+          const stp = Math.min(dist, 2.0 * dt);
+          a.group.position.x += (dx / dist) * stp;
+          a.group.position.z += (dz / dist) * stp;
+          moving = true;
+        } else {
+          a.path.shift();
+          if (!a.path.length) arrive(a);
+        }
       }
 
-      const wantSit = a.sit && !moving && atHome ? 1 : 0;
+      if (moving) a.group.rotation.y = lerpAngle(a.group.rotation.y, Math.atan2(dx, dz), 0.2);
+      else a.group.rotation.y = lerpAngle(a.group.rotation.y, a.loc === "home" ? a.faceYaw : a.stayYaw, 0.12);
+
+      const wantSit = (a.loc === "home" && !moving && !a.path.length) ? 1 : 0;
       a.sitAmt += (wantSit - a.sitAmt) * Math.min(1, dt * 6);
       const s = a.sitAmt;
       const sw = Math.sin(t * 10 + a.id);
@@ -1198,41 +1282,32 @@
 
       a.group.position.y = 0.06 - 0.31 * s + (moving ? Math.abs(sw) * 0.03 : 0) * (1 - s);
 
-      // kaki
       a.legL.thigh.rotation.x = lerp(walk * sw * 0.55, -1.5, s);
       a.legR.thigh.rotation.x = lerp(-walk * sw * 0.55, -1.5, s);
       a.legL.shin.rotation.x = lerp(walk * Math.max(0, -sw) * 0.8, 1.5, s);
       a.legR.shin.rotation.x = lerp(walk * Math.max(0, sw) * 0.8, 1.5, s);
 
-      // lengan: pose berdiri
+      a.mugG.visible = a.destStatus === "Ngopi";
+      a.padG.visible = a.destStatus === "Istirahat" && a.slotPaddle;
+
+      // lengan: berdiri
       let aL = Math.sin(t * 1.3 + a.id) * 0.04, aR = -aL, eL = -0.08, eR = -0.08;
       if (moving) { aL = -sw * 0.55; aR = sw * 0.55; eL = -0.25; eR = -0.25; }
-      else if (a.paddle) { aR = -1.0; eR = -0.5 + Math.sin(t * 9) * 0.45; aL = -0.3; eL = -0.5; }
-      else if (a.mug) { aR = -0.5; eR = -1.3 - Math.max(0, Math.sin(t * 0.7 + a.id)) * 0.6; }
-      // lengan: pose duduk
-      let sL, sR, seL, seR;
-      if (a.mug) {
-        sR = -0.6; seR = -1.0 - Math.max(0, Math.sin(t * 0.7 + a.id)) * 0.7;
-        sL = -0.4; seL = -0.8;
-      } else {
-        sL = -0.6 + Math.sin(t * 14 + a.id) * 0.03; seL = -0.95 + Math.sin(t * 17 + a.id) * 0.06;
-        sR = -0.6 + Math.sin(t * 15 + a.id) * 0.03; seR = -0.95 + Math.sin(t * 19 + a.id) * 0.06;
-      }
+      else if (a.padG.visible) { aR = -1.0; eR = -0.5 + Math.sin(t * 9 + a.id) * 0.45; aL = -0.3; eL = -0.5; }
+      else if (a.mugG.visible) { aR = -0.5; eR = -1.3 - Math.max(0, Math.sin(t * 0.7 + a.id)) * 0.6; }
+      // lengan: duduk mengetik
+      const sL = -0.6 + Math.sin(t * 14 + a.id) * 0.03, seL = -0.95 + Math.sin(t * 17 + a.id) * 0.06;
+      const sR = -0.6 + Math.sin(t * 15 + a.id) * 0.03, seR = -0.95 + Math.sin(t * 19 + a.id) * 0.06;
       a.armL.sh.rotation.x = lerp(aL, sL, s); a.armL.el.rotation.x = lerp(eL, seL, s);
       a.armR.sh.rotation.x = lerp(aR, sR, s); a.armR.el.rotation.x = lerp(eR, seR, s);
 
-      // kepala
       a.headGroup.rotation.x = 0.1 * s + Math.sin(t * 2 + a.id) * 0.02;
-      a.headGroup.rotation.y = moving ? 0 : Math.sin(t * 1.1 + a.id) * (a.room === "NGOPI" ? 0.35 : 0.15) * (1 - 0.5 * s);
-
-      if (!isRestMode && a.coord && !moving && Math.hypot(a.group.position.x - a.homeX, a.group.position.z - a.homeZ) > 0.2 && Math.sin(t * 0.6) < -0.92) {
-        a.targetX = a.homeX; a.targetZ = a.homeZ; a.walking = true;
-      }
+      a.headGroup.rotation.y = moving ? 0 : Math.sin(t * 1.1 + a.id) * (a.status === "Ngopi" ? 0.35 : 0.15) * (1 - 0.5 * s);
 
       a.timer -= dt;
       if (a.timer <= 0) {
         a.timer = 4.5 + (a.id % 3);
-        const pool = a.status === "Ngopi" ? BUBBLES.NGOPI : a.status === "Istirahat" ? BUBBLES.OLAHRAGA : (BUBBLES[a.room] || BUBBLES.EDITOR);
+        const pool = bubblePool(a);
         a.bubbleEl.textContent = pool[Math.floor((t + a.id) % pool.length)];
       }
 
@@ -1241,6 +1316,9 @@
       a.wrapEl.style.top = sp.y + "px";
       a.wrapEl.style.display = sp.visible ? "flex" : "none";
     });
+
+    legendT -= dt;
+    if (legendT <= 0) { legendT = 0.4; updateLegend(); }
 
     Object.keys(roomLabelEls).forEach(function (k) {
       const item = roomLabelEls[k];
