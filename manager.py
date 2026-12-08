@@ -293,6 +293,7 @@ def main() -> None:
         pending.update({
             "source_url": env_url, "source_file": "", "analyzed_url": "",
             "search_range": "", "approved": False,
+        })
 
     # kata kunci dari input workflow: AI cari video sendiri
     query = (os.getenv("SEARCH_QUERY") or "").strip()
@@ -317,8 +318,7 @@ def main() -> None:
         used.append(found["url"])
         state["used_urls"] = used[-50:]
         print(f"Video ditemukan: {found['title']} ({found['url']})")
-            
-        })
+
     # mode otomatis (default nyala): setelah AI memilih momen, langsung render tanpa ACC manual
     auto = state.get("auto_mode", True) is not False
     bounds = state.get("clip_bounds_sec") or {"min": 60, "max": 90}
