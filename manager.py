@@ -10,11 +10,13 @@ from typing import Any, Dict, List
 
 import config as cfg
 from clip_worker import run_approved_pipeline
+from moment_finder import analyze_video, fmt_hms
 
 MODEL_NAME = os.getenv("AI_MODEL") or "gpt-6-luna"
 
 URL_PATTERN = re.compile(r"https?://[^\s\]\)\"'`]+")
 TIME_RANGE = re.compile(r"\d+(?::\d{2}){1,2}\s*-\s*\d+(?::\d{2}){1,2}")
+TIME_PAIR = re.compile(r"(\d+(?::\d{2}){1,2})\s*-\s*(\d+(?::\d{2}){1,2})")
 
 
 def now_jakarta_iso() -> str:
@@ -32,11 +34,33 @@ def _clean_text(raw: str) -> str:
 
 
 def _find_url(raw: Any) -> str:
-    # Ambil URL bersih, walau tertempel format markdown [url](url)
     if not isinstance(raw, str):
         return ""
     m = URL_PATTERN.search(raw)
     return m.group(0).rstrip("/") if m else ""
+
+
+def _to_sec(token: str) -> int:
+    sec = 0
+    for part in token.split(":"):
+        sec = sec * 60 + int(part)
+    return sec
+
+
+def _normalize_window(text: str, duration: float, min_sec: int, max_sec: int, fallback_center: float) -> str:
+    m = TIME_PAIR.search(text or "")
+    if m:
+        start, end = _to_sec(m.group(1)), _to_sec(m.group(2))
+    else:
+        start = max(0, int(fallback_center) - 35)
+        end = start + 70
+    length = max(min_sec, min(max_sec, end - start)) if end > start else min_sec
+    start = max(0, start)
+    end = start + length
+    if duration and end > duration:
+        end = int(duration)
+        start = max(0, end - length)
+    return f"{fmt_hms(start)} - {fmt_hms(end)}"
 
 
 def _get_state_file() -> Path:
@@ -136,45 +160,23 @@ def _extract_json_object(text: str) -> Dict[str, Any]:
     return json.loads(cleaned)
 
 
-def call_luna_once(state: Dict[str, Any]) -> Dict[str, Any]:
+def _chat_json(system_text: str, user_text: str, max_tokens: int = 400) -> Dict[str, Any]:
     api_key = _clean_text(os.getenv("GARINC_API_KEY") or "")
     if not api_key:
-        return {
-            "ok": False,
-            "reason": "GARINC_API_KEY kosong di environment/Secrets",
-        }
+        return {"ok": False, "reason": "GARINC_API_KEY kosong di environment/Secrets"}
 
     base_url = _get_base_url()
     if not base_url.endswith("/v1"):
         base_url = f"{base_url}/v1"
     endpoint = f"{base_url}/chat/completions"
 
-    active_tasks: List[str] = [
-        t.get("title", "") for t in (state.get("tasks") or []) if isinstance(t, dict) and t.get("title")
-    ]
-    task_summary = "; ".join(active_tasks[:3]) or "Cari momen panik live gaming 60-90 detik"
-
     payload = {
         "model": MODEL_NAME,
         "temperature": 0.7,
-        "max_tokens": 400,
+        "max_tokens": max_tokens,
         "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "Kamu adalah General Manager tim AI Clipper Gaming (YouTube Shorts & TikTok). "
-                    "Balas HANYA dalam JSON valid tanpa markdown dengan kunci: "
-                    '{"title":"...","hook":"...","intro_vo":"...","source_window":"...","gm_note":"..."}. '
-                    "source_window WAJIB format 'HH:MM:SS - HH:MM:SS' saja, tanpa kalimat. "
-                    "gm_note maksimal 100 karakter. "
-                    "Bahasa Indonesia santai, tajam, cocok untuk klip gaming 60-90 detik. "
-                    "Jawab singkat, tiap nilai maksimal 1-2 kalimat."
-                ),
-            },
-            {
-                "role": "user",
-                "content": f"Tugas aktif: {task_summary}. Buat 1 paket ide klip gaming terbaik hari ini.",
-            },
+            {"role": "system", "content": system_text},
+            {"role": "user", "content": user_text},
         ],
     }
     body = json.dumps(payload).encode("utf-8")
@@ -189,30 +191,62 @@ def call_luna_once(state: Dict[str, Any]) -> Dict[str, Any]:
         req = urllib.request.Request(endpoint, data=body, headers=headers, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=120) as resp:
-                raw_body = resp.read().decode("utf-8", errors="replace")
-                parsed = json.loads(raw_body)
-                content = (
-                    parsed.get("choices", [{}])[0]
-                    .get("message", {})
-                    .get("content", "")
-                )
+                parsed = json.loads(resp.read().decode("utf-8", errors="replace"))
+                content = parsed.get("choices", [{}])[0].get("message", {}).get("content", "")
                 if not content:
                     last_reason = "Respons API kosong tanpa content"
                 else:
-                    draft = _extract_json_object(content)
-                    return {"ok": True, "draft": draft}
+                    return {"ok": True, "draft": _extract_json_object(content)}
         except urllib.error.HTTPError as e:
             err_detail = e.read().decode("utf-8", errors="replace")[:130].replace("\n", " ")
             last_reason = f"HTTP {e.code} ({MODEL_NAME}): {err_detail}"
             if e.code in (400, 401, 403, 404):
-                break  # salah konfigurasi, tidak perlu coba ulang
+                break
         except urllib.error.URLError as e:
             last_reason = f"Koneksi gagal: {e.reason}"
         except Exception as e:
             last_reason = f"Percobaan {attempt}: {str(e)[:100]}"
         time.sleep(3)
-
     return {"ok": False, "reason": last_reason}
+
+
+def call_luna_once(state: Dict[str, Any]) -> Dict[str, Any]:
+    active_tasks: List[str] = [
+        t.get("title", "") for t in (state.get("tasks") or []) if isinstance(t, dict) and t.get("title")
+    ]
+    task_summary = "; ".join(active_tasks[:3]) or "Cari momen panik live gaming 60-90 detik"
+    system_text = (
+        "Kamu adalah General Manager tim AI Clipper Gaming (YouTube Shorts & TikTok). "
+        "Balas HANYA dalam JSON valid tanpa markdown dengan kunci: "
+        '{"title":"...","hook":"...","intro_vo":"...","source_window":"...","gm_note":"..."}. '
+        "source_window WAJIB format 'HH:MM:SS - HH:MM:SS' saja, tanpa kalimat. "
+        "gm_note maksimal 100 karakter. "
+        "Bahasa Indonesia santai, tajam, cocok untuk klip gaming 60-90 detik. "
+        "Jawab singkat, tiap nilai maksimal 1-2 kalimat."
+    )
+    user_text = f"Tugas aktif: {task_summary}. Buat 1 paket ide klip gaming terbaik hari ini."
+    return _chat_json(system_text, user_text)
+
+
+def call_luna_pick(info: Dict[str, Any], min_sec: int, max_sec: int) -> Dict[str, Any]:
+    system_text = (
+        "Kamu adalah General Manager tim AI Clipper Gaming (YouTube Shorts & TikTok). "
+        "Kamu diberi beberapa kandidat bagian video beserta transkripnya. "
+        "Pilih SATU momen paling seru (panik, teriak, kaget, clutch, lucu). "
+        "Balas HANYA JSON valid tanpa markdown dengan kunci: "
+        '{"title":"...","hook":"...","intro_vo":"...","source_window":"...","gm_note":"..."}. '
+        f"source_window WAJIB format 'HH:MM:SS - HH:MM:SS', panjang {min_sec}-{max_sec} detik, "
+        "dan berada di dalam salah satu kandidat. "
+        "Hook dan intro_vo harus sesuai isi transkrip, jangan mengarang kejadian. "
+        "gm_note maksimal 100 karakter. Bahasa Indonesia santai dan singkat."
+    )
+    lines = [f"Judul video: {info.get('title', '')}", f"Durasi: {fmt_hms(info.get('duration', 0))}", ""]
+    for i, c in enumerate(info.get("candidates", []), 1):
+        heat = f", skor putar ulang {int(c['heat'] * 100)}%" if c.get("heat") else ""
+        lines.append(f"Kandidat {i}: {fmt_hms(c['lo'])} - {fmt_hms(c['hi'])}{heat}")
+        lines.append(c.get("text") or "(tanpa transkrip)")
+        lines.append("")
+    return _chat_json(system_text, "\n".join(lines), max_tokens=500)
 
 
 def main() -> None:
@@ -222,12 +256,21 @@ def main() -> None:
 
     pending = state.get("pending_approval") or {}
     rooms = state.setdefault("rooms", {})
+    bounds = state.get("clip_bounds_sec") or {"min": 60, "max": 90}
+    min_sec = int(bounds.get("min", 60))
+    max_sec = int(bounds.get("max", 90))
 
+    # 1) Sudah di-ACC: render video
     if pending.get("approved") is True:
         state = run_approved_pipeline(state)
-        state["pending_approval"]["approved"] = False
+        p = state["pending_approval"]
+        p["approved"] = False
         pr = state.get("pipeline_result") or {}
         if pr.get("ok"):
+            state["last_source"] = p.get("source_url") or p.get("source_file") or ""
+            p["source_url"] = ""
+            p["source_file"] = ""
+            p["analyzed_url"] = ""
             state["last_run_log"] = f"Render sukses ({MODEL_NAME})"
         else:
             state["last_run_log"] = f"Render gagal: {pr.get('msg', '')}"[:200]
@@ -235,29 +278,86 @@ def main() -> None:
         print(state["last_run_log"])
         return
 
+    # 2) Ada link video: AI cari momen sendiri
+    source_url = str(pending.get("source_url") or "").strip()
+    if source_url and not pending.get("source_file"):
+        if pending.get("analyzed_url") == source_url:
+            state["last_run_log"] = "Naskah untuk link ini sudah siap, tunggu ACC (kosongkan analyzed_url untuk analisis ulang)"
+            save_state(state_path, state)
+            print(state["last_run_log"])
+            return
+
+        info = analyze_video(source_url, Path("output"), min_sec, max_sec)
+        if not info.get("ok"):
+            state["last_run_log"] = f"Analisis video gagal: {info.get('reason')}"[:200]
+            save_state(state_path, state)
+            print(state["last_run_log"])
+            return
+
+        res = call_luna_pick(info, min_sec, max_sec)
+        if not res.get("ok"):
+            state["last_run_log"] = f"Pilih momen gagal ({MODEL_NAME}): {res.get('reason')}"[:200]
+            save_state(state_path, state)
+            print(state["last_run_log"])
+            return
+
+        draft = res.get("draft") or {}
+        first = info["candidates"][0]
+        window = _normalize_window(
+            str(draft.get("source_window") or ""),
+            float(info.get("duration") or 0),
+            min_sec,
+            max_sec,
+            (first["lo"] + first["hi"]) / 2,
+        )
+        new_p = dict(pending)
+        new_p.update({
+            "id": pending.get("id") or "batch-001",
+            "approved": False,
+            "title": str(draft.get("title") or pending.get("title") or "Klip Gaming Viral"),
+            "hook": str(draft.get("hook") or pending.get("hook") or "Detik panik yang bikin semua kaget!"),
+            "intro_vo": str(draft.get("intro_vo") or pending.get("intro_vo") or "Lihat momen penentu ini sampai habis."),
+            "source_window": window,
+            "source_url": source_url,
+            "analyzed_url": source_url,
+        })
+        state["pending_approval"] = new_p
+        state["batch_calls_today"] = int(state.get("batch_calls_today") or 0) + 1
+        rooms.setdefault("INTELIJEN", {"status": "ACTIVE", "note": ""})["note"] = (
+            f"Video {fmt_hms(info.get('duration', 0))} dianalisis ({info.get('source')})"
+        )
+        rooms.setdefault("KURATOR", {"status": "ACTIVE", "note": ""})["note"] = f"Momen terpilih {window}"
+        if draft.get("gm_note"):
+            rooms.setdefault("GM", {"status": "ACTIVE", "note": ""})["note"] = str(draft["gm_note"])[:140]
+        state["last_run_log"] = f"Momen dipilih AI: {window}. Cek lalu set approved true"
+        save_state(state_path, state)
+        print(state["last_run_log"])
+        return
+
+    # 3) Tanpa link: AI hanya membuat naskah umum
     res = call_luna_once(state)
     if res.get("ok"):
         draft = res.get("draft") or {}
-        current_id = pending.get("id") or "batch-001"
-
         old_window = str(pending.get("source_window") or "00:12:00 - 00:13:05")
         drafted = str(draft.get("source_window") or "").strip()
-        if pending.get("source_url"):
-            window = old_window  # link sudah diisi manual: jangan timpa waktunya
+        if pending.get("source_file"):
+            window = old_window
         elif TIME_RANGE.fullmatch(drafted):
             window = drafted
         else:
             window = old_window
 
-        state["pending_approval"] = {
-            "id": current_id,
+        new_p = dict(pending)
+        new_p.update({
+            "id": pending.get("id") or "batch-001",
             "approved": False,
             "title": str(draft.get("title") or pending.get("title") or "Klip Gaming Viral"),
             "hook": str(draft.get("hook") or pending.get("hook") or "Detik panik yang bikin semua kaget!"),
             "intro_vo": str(draft.get("intro_vo") or pending.get("intro_vo") or "Lihat momen penentu ini sampai habis."),
             "source_window": window,
             "source_url": str(pending.get("source_url") or ""),
-        }
+        })
+        state["pending_approval"] = new_p
         state["batch_calls_today"] = int(state.get("batch_calls_today") or 0) + 1
         if draft.get("gm_note"):
             rooms.setdefault("GM", {"status": "ACTIVE", "note": ""})["note"] = str(draft["gm_note"])[:140]
