@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-07T18:54:29+07:00",
+  "updated_at": "2026-12-08T09:53:56+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6-luna",
-  "batch_calls_today": 1,
+  "batch_calls_today": 2,
   "upload_privacy": "private",
   "clip_bounds_sec": {
     "min": 60,
@@ -11,7 +11,7 @@
   "rooms": {
     "GM": {
       "status": "ACTIVE",
-      "note": "Prioritaskan reaksi spontan, comms tumpang tindih, dan subtitle besar seperti \"JANGAN GERAK!\" atau \"DI BELAKANG!\" agar payoff terasa dalam 6"
+      "note": "Prioritaskan reaksi streamer yang autentik, lalu potong rapat sampai payoff—jangan mengarang kejadian atau klaim live hari ini."
     },
     "INTELIJEN": {
       "status": "ACTIVE",
@@ -45,10 +45,10 @@
   "pending_approval": {
     "id": "batch-001",
     "approved": false,
-    "title": "PANIK 1 DETIK SEBELUM WIPEOUT!",
-    "hook": "Rotasi aman berubah jadi neraka—satu suara langkah bikin squad langsung kehilangan arah!",
-    "intro_vo": "Awalnya cuma mau ambil posisi, tapi satu langkah kaki mengubah semuanya. Lihat bagaimana kepanikan mereka bikin keputusan makin kacau sampai momen penentunya!",
-    "source_window": "Cari live PUBG hari ini dengan momen squad terjepit di zona akhir; ambil 15 detik sebelum suara langkah muncul sampai 45-60 detik setelah reaksi panik dan hasil fight.",
+    "title": "Satu Detik Lagi, Auto Panik!",
+    "hook": "HP tinggal seupil, musuh makin dekat—teriakan paniknya lebih kencang dari gameplay!",
+    "intro_vo": "Di MLBB atau PUBG, situasi paling kacau justru sering melahirkan momen paling lucu. Siap-siap lihat keputusan sepersekian detik yang bikin satu tim ikut tegang.",
+    "source_window": "Cari VOD/live terbaru: 60–90 detik sekitar momen HP kritis, dikepung, atau hampir kalah; verifikasi konteks dan izin klip sebelum tayang.",
     "source_url": ""
   },
   "tasks": [
