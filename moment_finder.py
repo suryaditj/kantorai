@@ -26,6 +26,7 @@ def _ytdlp(args: List[str], timeout: int = 240) -> Tuple[bool, str, str]:
     has_cookies = bool(cookies and Path(cookies).exists())
     variants: List[List[str]] = []
     if has_cookies:
+        variants.append(["--js-runtimes", "node", "--remote-components", "ejs:github", "--cookies", cookies])
         variants.append(["--js-runtimes", "node", "--cookies", cookies])
         variants.append(["--cookies", cookies])
     variants += [["--js-runtimes", "node"], []]
@@ -65,6 +66,7 @@ def _fetch_subs(url: str, out_dir: Path) -> List[Tuple[float, float, str]]:
         old.unlink()
     _ytdlp([
         "--skip-download", "--no-playlist",
+        "--ignore-no-formats-error",
         "--write-subs", "--write-auto-subs",
         "--sub-langs", "id-orig,id,en-orig,en",
         "--sub-format", "json3",
@@ -117,7 +119,7 @@ def _text_between(segs, lo: float, hi: float) -> str:
 def analyze_video(url: str, out_dir: Path, min_sec: int, max_sec: int) -> Dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    ok, out, err = _ytdlp(["-J", "--no-playlist", "--skip-download", url], 180)
+    ok, out, err = _ytdlp(["-J", "--no-playlist", "--skip-download", "--ignore-no-formats-error", url], 180)
     if not ok:
         return {"ok": False, "reason": f"Info video gagal: {err}"}
     try:
