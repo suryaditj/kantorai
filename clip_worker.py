@@ -57,7 +57,9 @@ def _run(cmd, timeout: int = 900) -> Tuple[bool, str]:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     except Exception as e:
         return False, str(e)[:200]
-    tail = (p.stderr or p.stdout or "")[-300:].replace("\n", " ")
+    err = p.stderr or p.stdout or ""
+    i = err.find("ERROR:")
+    tail = (err[i:] if i != -1 else err[-300:]).replace("\n", " ")[:300]
     return p.returncode == 0, tail
 
 
@@ -65,7 +67,7 @@ def _download(url: str, start: int, end: int, out_dir: Path) -> Tuple[Optional[P
     for old in out_dir.glob("source_clip.*"):
         old.unlink()
     base = [
-        "--no-playlist",
+        "--no-playlist", "--retries", "3",
         "-f", "bv*[height<=1080]+ba/b[height<=1080]/b",
         "--download-sections", f"*{start}-{end}",
         "--force-keyframes-at-cuts",
@@ -73,23 +75,53 @@ def _download(url: str, start: int, end: int, out_dir: Path) -> Tuple[Optional[P
         "-o", str(out_dir / "source_clip.%(ext)s"),
         url,
     ]
-    last = ""
-    for extra in (["--js-runtimes", "node"], []):
+    js = ["--js-runtimes", "node", "--remote-components", "ejs:github"]
+    alt = ["--extractor-args", "youtube:player_client=tv,mweb"]
+    cookies = os.getenv("YT_COOKIES_FILE", "").strip()
+    has_cookies = bool(cookies and Path(cookies).exists())
+
+    variants = []
+    if has_cookies:
+        variants.append(js + ["--cookies", cookies])
+        variants.append(js + ["--cookies", cookies] + alt)
+        variants.append(["--cookies", cookies])
+    variants += [js, js + alt, []]
+
+    first_err = ""
+    for idx, extra in enumerate(variants):
         ok, tail = _run(["yt-dlp"] + extra + base)
-        last = tail
+        if idx == 0:
+            first_err = tail
         if ok:
             files = sorted(out_dir.glob("source_clip.*"))
             if files:
                 return files[0], ""
-    return None, last
+    prefix = "" if has_cookies else "(cookies tidak terbaca) "
+    return None, prefix + first_err
+
+
+def _cut_local(src_file: Path, start: int, dur: int, out_dir: Path) -> Tuple[Optional[Path], str]:
+    for old in out_dir.glob("source_clip.*"):
+        old.unlink()
+    out = out_dir / "source_clip.mp4"
+    ok, tail = _run([
+        "ffmpeg", "-y", "-ss", str(start), "-i", str(src_file), "-t", str(dur),
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", str(out),
+    ], 900)
+    if ok and out.exists():
+        return out, ""
+    return None, tail
 
 
 def _has_audio(path: Path) -> bool:
-    ok, out = _run([
-        "ffprobe", "-v", "error", "-select_streams", "a",
-        "-show_entries", "stream=index", "-of", "csv=p=0", str(path),
-    ], 60)
-    return ok and bool(out.strip())
+    try:
+        p = subprocess.run([
+            "ffprobe", "-v", "error", "-select_streams", "a",
+            "-show_entries", "stream=index", "-of", "csv=p=0", str(path),
+        ], capture_output=True, text=True, timeout=60)
+    except Exception:
+        return False
+    return p.returncode == 0 and bool((p.stdout or "").strip())
 
 
 def _make_vo(text: str, out_path: Path) -> bool:
@@ -162,6 +194,7 @@ def run_approved_pipeline(state: Dict[str, Any]) -> Dict[str, Any]:
     intro = str(pending.get("intro_vo") or "")
     window = str(pending.get("source_window") or "")
     source_url = str(pending.get("source_url") or "").strip()
+    source_file = str(pending.get("source_file") or "").strip()
     privacy = str(state.get("upload_privacy") or "private")
 
     parsed = _parse_window(window)
@@ -169,17 +202,25 @@ def run_approved_pipeline(state: Dict[str, Any]) -> Dict[str, Any]:
     msg = ""
     dur = 0
 
-    if not source_url:
-        msg = "source_url kosong: isi link video dulu"
+    if not source_url and not source_file:
+        msg = "isi source_url atau source_file dulu"
     elif not parsed:
         msg = "source_window harus format 00:14:10 - 00:15:18"
     else:
         start, end = parsed
         dur = max(min_sec, min(max_sec, end - start))
         end = start + dur
-        src, err = _download(source_url, start, end, out_dir)
+
+        if source_file:
+            if Path(source_file).exists():
+                src, err = _cut_local(Path(source_file), start, dur, out_dir)
+            else:
+                src, err = None, f"file tidak ditemukan: {source_file}"
+        else:
+            src, err = _download(source_url, start, end, out_dir)
+
         if not src:
-            msg = f"Unduh gagal: {err}"
+            msg = f"Sumber gagal: {err}"
         else:
             vo_path = out_dir / "intro_vo.mp3"
             vo = vo_path if _make_vo(intro, vo_path) else None
@@ -197,7 +238,7 @@ def run_approved_pipeline(state: Dict[str, Any]) -> Dict[str, Any]:
     rooms = state.setdefault("rooms", {})
     rooms["GM"] = {"status": "ACTIVE", "note": f"ACC diproses: {title[:48]}"}
     rooms["INTELIJEN"] = {"status": "ACTIVE", "note": f"Window {window[:40]}"}
-    rooms["KURATOR"] = {"status": "ACTIVE", "note": f"Potongan {dur}s" if dur else "Menunggu link & window"}
+    rooms["KURATOR"] = {"status": "ACTIVE", "note": f"Potongan {dur}s" if dur else "Menunggu sumber & window"}
     rooms["EDITOR"] = {"status": "ACTIVE", "note": msg[:120]}
     rooms["QA_PUB"] = {
         "status": "ACTIVE",
