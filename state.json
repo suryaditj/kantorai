@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-08T18:35:05+07:00",
+  "updated_at": "2026-12-09T02:27:46+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6-luna",
-  "batch_calls_today": 6,
+  "batch_calls_today": 7,
   "upload_privacy": "private",
   "clip_bounds_sec": {
     "min": 60,
@@ -11,19 +11,19 @@
   "rooms": {
     "GM": {
       "status": "ACTIVE",
-      "note": "Potong cepat saat teriakan panik, tambahkan zoom, shake, dan subtitle besar."
+      "note": "ACC diproses: Bane Mr. Krabs: Momen Paling Panas!"
     },
     "INTELIJEN": {
       "status": "ACTIVE",
-      "note": "3 segmen"
+      "note": "5 segmen"
     },
     "KURATOR": {
       "status": "ACTIVE",
-      "note": "Kompilasi 3 momen, 60s"
+      "note": "Kompilasi 5 momen, 75s"
     },
     "EDITOR": {
       "status": "ACTIVE",
-      "note": "Render 9:16 selesai (3 segmen, 60s)"
+      "note": "Render 9:16 selesai (5 segmen, 75s)"
     },
     "QA_PUB": {
       "status": "ACTIVE",
@@ -45,14 +45,15 @@
   "pending_approval": {
     "id": "batch-001",
     "approved": false,
-    "title": "PANIK TOTAL: LORD DATANG, CIRCLE MENYEMPIT!",
-    "hook": "Dua detik lagi menang, tapi semuanya berubah jadi mode bertahan hidup.",
-    "intro_vo": "Di MLBB, base tinggal napas terakhir. Di PUBG, circle mengunci dari segala arah—siapa yang tumbang duluan?",
-    "source_window": "00:18:20 - 00:19:45",
+    "title": "Bane Mr. Krabs: Momen Paling Panas!",
+    "hook": "Bane lagi bikin lawan panik?",
+    "intro_vo": "Siap-siap, momen paling panas Bane dimulai!",
+    "source_window": "00:16:30 - 00:16:45 | 00:03:50 - 00:04:05 | 00:06:10 - 00:06:25 | 00:09:10 - 00:09:25 | 00:12:30 - 00:12:45",
     "source_url": "",
     "analyzed_url": "",
-    "video_duration": 14033,
-    "source_file": ""
+    "video_duration": 1012,
+    "source_file": "",
+    "search_range": ""
   },
   "tasks": [
     {
@@ -63,15 +64,15 @@
       "status": "Selesai"
     }
   ],
-  "last_run_log": "Naskah baru siap di-ACC via gpt-6-luna",
+  "last_run_log": "Render sukses (gpt-6-luna): Render 9:16 selesai (5 segmen, 75s)",
   "last_output": {
     "final_video": "output/final_916_short.mp4",
     "voiceover": "output/intro_vo.mp3",
-    "duration_sec": 60,
-    "rendered_at": "2026-12-08T14:17:06+07:00"
+    "duration_sec": 75,
+    "rendered_at": "2026-12-09T02:20:54+07:00"
   },
   "last_publish": {
-    "published_at": "2026-12-08T14:17:06+07:00",
+    "published_at": "2026-12-09T02:20:54+07:00",
     "youtube": {
       "ok": false,
       "mode": "manual_upload",
@@ -87,7 +88,10 @@
   },
   "pipeline_result": {
     "ok": true,
-    "msg": "Render 9:16 selesai (3 segmen, 60s)"
+    "msg": "Render 9:16 selesai (5 segmen, 75s)"
   },
-  "last_source": "https://www.youtube.com/live/xteVYM6GFgs?si=K6K6ulA45WlCm--r"
+  "last_source": "https://www.youtube.com/watch?v=Gz5aCRuVQ8o",
+  "used_urls": [
+    "https://www.youtube.com/watch?v=Gz5aCRuVQ8o"
+  ]
 }
