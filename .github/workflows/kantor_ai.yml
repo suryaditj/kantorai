@@ -13,6 +13,7 @@ permissions:
 jobs:
   run-kantor-ai:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -24,9 +25,9 @@ jobs:
 
       - name: Install tools & dependencies
         run: |
-          sudo apt-get update -y && sudo apt-get install -y ffmpeg
+          sudo apt-get update -y && sudo apt-get install -y ffmpeg fonts-dejavu-core
           pip install --upgrade pip
-          pip install yt-dlp edge-tts
+          pip install -U yt-dlp edge-tts
 
       - name: Run manager.py
         env:
@@ -40,6 +41,17 @@ jobs:
           YT_REFRESH_TOKEN: "${{ secrets.YT_REFRESH_TOKEN }}"
           TIKTOK_SESSION_ID: "${{ secrets.TIKTOK_SESSION_ID }}"
         run: python manager.py
+
+      - name: Simpan video hasil (Artifacts)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: klip-hasil
+          path: |
+            output/final_916_short.mp4
+            output/intro_vo.mp3
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Commit updated state.json & voiceover
         run: |
