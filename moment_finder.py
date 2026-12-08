@@ -1,13 +1,111 @@
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
+
+PAIR_RE = re.compile(r"(\d+(?::\d{2}){1,2})\s*-\s*(\d+(?::\d{2}){1,2})")
+CAND_COUNT = 8      # jumlah kandidat bagian video yang dikirim ke AI
+CAND_GAP_SEC = 90   # jarak minimal antar kandidat
+CAND_HALF_SEC = 60  # tiap kandidat = pusat +/- 60 detik
 
 
 def fmt_hms(sec: float) -> str:
     sec = int(max(0, sec))
     return f"{sec // 3600:02d}:{(sec % 3600) // 60:02d}:{sec % 60:02d}"
+
+
+def to_sec(token: str) -> int:
+    sec = 0
+    for part in token.split(":"):
+        sec = sec * 60 + int(part)
+    return sec
+
+
+def parse_windows(text: Any) -> List[Tuple[int, int]]:
+    """Ambil semua pasangan 'HH:MM:SS - HH:MM:SS' dari teks (boleh banyak)."""
+    out: List[Tuple[int, int]] = []
+    for a, b in PAIR_RE.findall(str(text or "")):
+        s, e = to_sec(a), to_sec(b)
+        if e > s:
+            out.append((s, e))
+    return out
+
+
+def format_windows(wins: List[Tuple[int, int]]) -> str:
+    return " | ".join(f"{fmt_hms(s)} - {fmt_hms(e)}" for s, e in wins)
+
+
+def _total(segs: List[List[int]]) -> int:
+    return sum(e - s for s, e in segs)
+
+
+def fit_windows(
+    wins: List[Tuple[int, int]],
+    duration: float,
+    min_total: int,
+    max_total: int,
+    seg_min: int = 6,
+    seg_max: int = 22,
+    max_segs: int = 6,
+) -> List[Tuple[int, int]]:
+    """Rapikan daftar segmen: batasi panjang tiap segmen, buang yang tumpang tindih,
+    lalu pastikan total durasi ada di rentang min_total..max_total."""
+    limit = int(duration) if duration else 10 ** 9
+    if len(wins) == 1:
+        seg_max = max_total  # satu jendela manual boleh sepanjang klip penuh
+
+    kept: List[List[int]] = []
+    for s, e in wins:
+        s = max(0, int(s))
+        e = int(e)
+        if e <= s:
+            continue
+        length = max(seg_min, min(seg_max, e - s))
+        e = s + length
+        if e > limit:
+            e = limit
+            s = max(0, e - length)
+        if e - s < 3:
+            continue
+        if any(s < ke and e > ks for ks, ke in kept):
+            continue
+        kept.append([s, e])
+        if len(kept) >= max_segs:
+            break
+    if not kept:
+        return []
+
+    total = _total(kept)
+
+    # terlalu panjang: buang segmen paling akhir, lalu pangkas sisanya
+    while total > max_total and len(kept) > 1 and total - (kept[-1][1] - kept[-1][0]) >= min_total:
+        kept.pop()
+        total = _total(kept)
+    if total > max_total:
+        excess = total - max_total
+        kept[-1][1] = max(kept[-1][0] + 3, kept[-1][1] - excess)
+        total = _total(kept)
+
+    # terlalu pendek: perpanjang tiap segmen secara merata (tanpa menabrak segmen lain)
+    cap = max_total if len(kept) == 1 else seg_max + 8
+    for _ in range(3):
+        deficit = min_total - total
+        if deficit <= 0:
+            break
+        n = len(kept)
+        for seg in kept:
+            add = -(-deficit // n)
+            nxt = min([k[0] for k in kept if k[0] >= seg[1]] + [limit])
+            prv = max([k[1] for k in kept if k[1] <= seg[0]] + [0])
+            g_end = max(0, min(add, nxt - seg[1], cap - (seg[1] - seg[0])))
+            seg[1] += g_end
+            g_start = max(0, min(add - g_end, seg[0] - prv, cap - (seg[1] - seg[0])))
+            seg[0] -= g_start
+        total = _total(kept)
+
+    return [(s, e) for s, e in kept]
 
 
 def _run(cmd, timeout: int = 240) -> Tuple[bool, str, str]:
@@ -81,13 +179,13 @@ def _fetch_subs(url: str, out_dir: Path) -> List[Tuple[float, float, str]]:
     return []
 
 
-def _pick_centers(heatmap: List[Dict[str, Any]], segs, n: int = 4) -> List[Tuple[float, float]]:
+def _pick_centers(heatmap: List[Dict[str, Any]], segs, n: int = CAND_COUNT) -> List[Tuple[float, float]]:
     centers: List[Tuple[float, float]] = []
     if heatmap:
         peaks = sorted(heatmap, key=lambda h: h.get("value", 0), reverse=True)
         for h in peaks:
             c = (float(h["start_time"]) + float(h["end_time"])) / 2
-            if all(abs(c - x[0]) > 120 for x in centers):
+            if all(abs(c - x[0]) > CAND_GAP_SEC for x in centers):
                 centers.append((c, float(h.get("value", 0))))
             if len(centers) >= n:
                 break
@@ -98,7 +196,7 @@ def _pick_centers(heatmap: List[Dict[str, Any]], segs, n: int = 4) -> List[Tuple
             buckets[b] = buckets.get(b, 0) + len(tx.split()) + 3 * tx.count("!")
         for b, _sc in sorted(buckets.items(), key=lambda kv: kv[1], reverse=True):
             c = b * 60 + 30
-            if all(abs(c - x[0]) > 120 for x in centers):
+            if all(abs(c - x[0]) > CAND_GAP_SEC for x in centers):
                 centers.append((float(c), 0.0))
             if len(centers) >= n:
                 break
@@ -142,8 +240,8 @@ def analyze_video(url: str, out_dir: Path, min_sec: int, max_sec: int) -> Dict[s
 
     candidates = []
     for c, heat in centers:
-        lo = max(0.0, c - 90)
-        hi = min(duration, c + 90) if duration else c + 90
+        lo = max(0.0, c - CAND_HALF_SEC)
+        hi = min(duration, c + CAND_HALF_SEC) if duration else c + CAND_HALF_SEC
         candidates.append({"lo": lo, "hi": hi, "heat": heat, "text": _text_between(segs, lo, hi)})
 
     src = "+".join(x for x, has in (("heatmap", bool(heatmap)), ("subtitle", bool(segs))) if has)
