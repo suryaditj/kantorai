@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T12:43:42+07:00",
+  "updated_at": "2026-12-08T12:58:14+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6-luna",
   "batch_calls_today": 2,
@@ -60,7 +60,7 @@
       "status": "Selesai"
     }
   ],
-  "last_run_log": "Analisis video gagal: Info video gagal: from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cooki",
+  "last_run_log": "Analisis video gagal: Info video gagal: ERROR: [youtube] xteVYM6GFgs: Requested format is not available. Use --list-formats for a list of available formats ",
   "last_output": {
     "final_video": "output/final_916_short.mp4",
     "voiceover": "output/intro_vo.mp3",
