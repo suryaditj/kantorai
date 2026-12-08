@@ -14,6 +14,7 @@ from clip_worker import run_approved_pipeline
 MODEL_NAME = os.getenv("AI_MODEL") or "gpt-6-luna"
 
 URL_PATTERN = re.compile(r"https?://[^\s\]\)\"'`]+")
+TIME_RANGE = re.compile(r"\d+(?::\d{2}){1,2}\s*-\s*\d+(?::\d{2}){1,2}")
 
 
 def now_jakarta_iso() -> str:
@@ -164,6 +165,8 @@ def call_luna_once(state: Dict[str, Any]) -> Dict[str, Any]:
                     "Kamu adalah General Manager tim AI Clipper Gaming (YouTube Shorts & TikTok). "
                     "Balas HANYA dalam JSON valid tanpa markdown dengan kunci: "
                     '{"title":"...","hook":"...","intro_vo":"...","source_window":"...","gm_note":"..."}. '
+                    "source_window WAJIB format 'HH:MM:SS - HH:MM:SS' saja, tanpa kalimat. "
+                    "gm_note maksimal 100 karakter. "
                     "Bahasa Indonesia santai, tajam, cocok untuk klip gaming 60-90 detik. "
                     "Jawab singkat, tiap nilai maksimal 1-2 kalimat."
                 ),
@@ -223,7 +226,11 @@ def main() -> None:
     if pending.get("approved") is True:
         state = run_approved_pipeline(state)
         state["pending_approval"]["approved"] = False
-        state["last_run_log"] = f"ACC diproses & reset ke false ({MODEL_NAME})"
+        pr = state.get("pipeline_result") or {}
+        if pr.get("ok"):
+            state["last_run_log"] = f"Render sukses ({MODEL_NAME})"
+        else:
+            state["last_run_log"] = f"Render gagal: {pr.get('msg', '')}"[:200]
         save_state(state_path, state)
         print(state["last_run_log"])
         return
@@ -232,13 +239,23 @@ def main() -> None:
     if res.get("ok"):
         draft = res.get("draft") or {}
         current_id = pending.get("id") or "batch-001"
+
+        old_window = str(pending.get("source_window") or "00:12:00 - 00:13:05")
+        drafted = str(draft.get("source_window") or "").strip()
+        if pending.get("source_url"):
+            window = old_window  # link sudah diisi manual: jangan timpa waktunya
+        elif TIME_RANGE.fullmatch(drafted):
+            window = drafted
+        else:
+            window = old_window
+
         state["pending_approval"] = {
             "id": current_id,
             "approved": False,
             "title": str(draft.get("title") or pending.get("title") or "Klip Gaming Viral"),
             "hook": str(draft.get("hook") or pending.get("hook") or "Detik panik yang bikin semua kaget!"),
             "intro_vo": str(draft.get("intro_vo") or pending.get("intro_vo") or "Lihat momen penentu ini sampai habis."),
-            "source_window": str(draft.get("source_window") or pending.get("source_window") or "00:12:00 - 00:13:05"),
+            "source_window": window,
             "source_url": str(pending.get("source_url") or ""),
         }
         state["batch_calls_today"] = int(state.get("batch_calls_today") or 0) + 1
