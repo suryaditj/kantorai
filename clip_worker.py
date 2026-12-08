@@ -1,17 +1,17 @@
 import datetime
 import os
-import re
+import shutil
 import subprocess
 import sys
 import textwrap
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import config as cfg
+from moment_finder import fit_windows, fmt_hms, parse_windows
 
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 VOICE = os.getenv("TTS_VOICE", "id-ID-ArdiNeural")
-RANGE_RE = re.compile(r"(\d+(?::\d{2}){1,2})\s*-\s*(\d+(?::\d{2}){1,2})")
 
 
 def _now_jakarta_iso() -> str:
@@ -37,21 +37,6 @@ def _ensure_output_dir(out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
 
-def _to_sec(token: str) -> int:
-    sec = 0
-    for part in token.split(":"):
-        sec = sec * 60 + int(part)
-    return sec
-
-
-def _parse_window(window: str) -> Optional[Tuple[int, int]]:
-    m = RANGE_RE.search(window or "")
-    if not m:
-        return None
-    start, end = _to_sec(m.group(1)), _to_sec(m.group(2))
-    return (start, end) if end > start else None
-
-
 def _run(cmd, timeout: int = 900) -> Tuple[bool, str]:
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
@@ -63,8 +48,24 @@ def _run(cmd, timeout: int = 900) -> Tuple[bool, str]:
     return p.returncode == 0, tail
 
 
-def _download(url: str, start: int, end: int, out_dir: Path) -> Tuple[Optional[Path], str]:
-    for old in out_dir.glob("source_clip.*"):
+def _build_variants() -> Tuple[List[List[str]], bool]:
+    js = ["--js-runtimes", "node", "--remote-components", "ejs:github"]
+    alt = ["--extractor-args", "youtube:player_client=tv,mweb"]
+    cookies = os.getenv("YT_COOKIES_FILE", "").strip()
+    has_cookies = bool(cookies and Path(cookies).exists())
+
+    variants: List[List[str]] = []
+    if has_cookies:
+        variants.append(js + ["--cookies", cookies])
+        variants.append(js + ["--cookies", cookies] + alt)
+        variants.append(["--cookies", cookies])
+    variants += [js, js + alt, []]
+    return variants, has_cookies
+
+
+def _download_segment(url: str, start: int, end: int, out_dir: Path, tag: str,
+                      variants: List[List[str]], has_cookies: bool) -> Tuple[Optional[Path], str]:
+    for old in out_dir.glob(f"{tag}.*"):
         old.unlink()
     base = [
         "--no-playlist", "--retries", "3",
@@ -72,38 +73,30 @@ def _download(url: str, start: int, end: int, out_dir: Path) -> Tuple[Optional[P
         "--download-sections", f"*{start}-{end}",
         "--force-keyframes-at-cuts",
         "--merge-output-format", "mp4",
-        "-o", str(out_dir / "source_clip.%(ext)s"),
+        "-o", str(out_dir / f"{tag}.%(ext)s"),
         url,
     ]
-    js = ["--js-runtimes", "node", "--remote-components", "ejs:github"]
-    alt = ["--extractor-args", "youtube:player_client=tv,mweb"]
-    cookies = os.getenv("YT_COOKIES_FILE", "").strip()
-    has_cookies = bool(cookies and Path(cookies).exists())
-
-    variants = []
-    if has_cookies:
-        variants.append(js + ["--cookies", cookies])
-        variants.append(js + ["--cookies", cookies] + alt)
-        variants.append(["--cookies", cookies])
-    variants += [js, js + alt, []]
-
     first_err = ""
-    for idx, extra in enumerate(variants):
+    for idx, extra in enumerate(list(variants)):
         ok, tail = _run(["yt-dlp"] + extra + base)
         if idx == 0:
             first_err = tail
         if ok:
-            files = sorted(out_dir.glob("source_clip.*"))
+            mp4 = out_dir / f"{tag}.mp4"
+            files = [mp4] if mp4.exists() else sorted(out_dir.glob(f"{tag}.*"))
             if files:
+                # varian yang berhasil dicoba duluan untuk segmen berikutnya
+                variants.remove(extra)
+                variants.insert(0, extra)
                 return files[0], ""
     prefix = "" if has_cookies else "(cookies tidak terbaca) "
     return None, prefix + first_err
 
 
-def _cut_local(src_file: Path, start: int, dur: int, out_dir: Path) -> Tuple[Optional[Path], str]:
-    for old in out_dir.glob("source_clip.*"):
-        old.unlink()
-    out = out_dir / "source_clip.mp4"
+def _cut_local(src_file: Path, start: int, dur: int, out_dir: Path, tag: str) -> Tuple[Optional[Path], str]:
+    out = out_dir / f"{tag}.mp4"
+    if out.exists():
+        out.unlink()
     ok, tail = _run([
         "ffmpeg", "-y", "-ss", str(start), "-i", str(src_file), "-t", str(dur),
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", str(out),
@@ -124,6 +117,17 @@ def _has_audio(path: Path) -> bool:
     return p.returncode == 0 and bool((p.stdout or "").strip())
 
 
+def _probe_duration(path: Path) -> float:
+    try:
+        p = subprocess.run([
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "csv=p=0", str(path),
+        ], capture_output=True, text=True, timeout=60)
+        return float((p.stdout or "0").strip() or 0)
+    except Exception:
+        return 0.0
+
+
 def _make_vo(text: str, out_path: Path) -> bool:
     if not text.strip():
         return False
@@ -136,17 +140,48 @@ def _make_vo(text: str, out_path: Path) -> bool:
     return ok and out_path.exists()
 
 
-def _render(src: Path, vo: Optional[Path], hook: str, out_path: Path,
-            max_sec: int, with_text: bool, out_dir: Path) -> Tuple[bool, str]:
+def _make_part(src: Path, out_path: Path) -> Tuple[bool, str]:
+    """Satu segmen -> 9:16 (1080x1920, latar blur), 30 fps, audio stereo 44.1k.
+    Semua segmen dibuat dengan parameter sama supaya bisa digabung tanpa render ulang."""
     has_a = _has_audio(src)
-    vf = (
+    fc = (
         "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,"
         "crop=1080:1920,boxblur=25:5[bg];"
         "[0:v]scale=1080:-2[fg];"
-        "[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1"
+        "[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1,fps=30,format=yuv420p[v]"
     )
+    cmd = ["ffmpeg", "-y", "-i", str(src)]
+    if has_a:
+        cmd += ["-filter_complex", fc, "-map", "[v]", "-map", "0:a:0"]
+    else:
+        cmd += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+                "-filter_complex", fc, "-map", "[v]", "-map", "1:a", "-shortest"]
+    cmd += [
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30",
+        "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2",
+        str(out_path),
+    ]
+    if out_path.exists():
+        out_path.unlink()
+    return _run(cmd, 900)
+
+
+def _concat(parts: List[Path], out_path: Path, work_dir: Path) -> Tuple[bool, str]:
+    lst = work_dir / "list.txt"
+    lst.write_text("".join(f"file '{p.resolve().as_posix()}'\n" for p in parts), encoding="utf-8")
+    if out_path.exists():
+        out_path.unlink()
+    return _run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
+                 "-c", "copy", str(out_path)], 600)
+
+
+def _finalize(src: Path, vo: Optional[Path], hook: str, out_path: Path,
+              max_sec: int, with_text: bool, work_dir: Path) -> Tuple[bool, str]:
+    """Video gabungan (sudah 9:16) + teks hook + suara intro -> file akhir."""
+    has_a = _has_audio(src)
+    vf = "[0:v]setsar=1"
     if with_text and hook.strip():
-        txt = out_dir / "hook.txt"
+        txt = work_dir / "hook.txt"
         txt.write_text(textwrap.fill(hook.strip(), 24), encoding="utf-8")
         vf += (
             f",drawtext=fontfile={FONT}:textfile={txt.as_posix()}"
@@ -195,50 +230,84 @@ def run_approved_pipeline(state: Dict[str, Any]) -> Dict[str, Any]:
     window = str(pending.get("source_window") or "")
     source_url = str(pending.get("source_url") or "").strip()
     source_file = str(pending.get("source_file") or "").strip()
+    video_duration = float(pending.get("video_duration") or 0)
     privacy = str(state.get("upload_privacy") or "private")
 
-    parsed = _parse_window(window)
+    wins = parse_windows(window)
     ok_all = False
     msg = ""
     dur = 0
+    plan_total = 0
+    n_segs = 0
 
     if not source_url and not source_file:
         msg = "isi source_url atau source_file dulu"
-    elif not parsed:
-        msg = "source_window harus format 00:14:10 - 00:15:18"
+    elif not wins:
+        msg = "source_window harus format 00:14:10 - 00:14:25 (banyak segmen dipisah tanda |)"
     else:
-        start, end = parsed
-        dur = max(min_sec, min(max_sec, end - start))
-        end = start + dur
+        segs = fit_windows(wins, video_duration, min_sec, max_sec)
+        plan_total = sum(e - s for s, e in segs)
+        n_segs = len(segs)
 
-        if source_file:
-            if Path(source_file).exists():
-                src, err = _cut_local(Path(source_file), start, dur, out_dir)
-            else:
-                src, err = None, f"file tidak ditemukan: {source_file}"
-        else:
-            src, err = _download(source_url, start, end, out_dir)
-
-        if not src:
-            msg = f"Sumber gagal: {err}"
-        else:
-            vo_path = out_dir / "intro_vo.mp3"
-            vo = vo_path if _make_vo(intro, vo_path) else None
-            final = out_dir / "final_916_short.mp4"
-            ok, err = _render(src, vo, hook, final, max_sec, True, out_dir)
-            if not ok:
-                ok, err = _render(src, vo, hook, final, max_sec, False, out_dir)
-            if ok and final.exists():
-                ok_all = True
-                msg = "Render 9:16 selesai"
+        work = out_dir / "_tmp"
+        shutil.rmtree(work, ignore_errors=True)
+        work.mkdir(parents=True, exist_ok=True)
+        try:
+            variants, has_cookies = _build_variants()
+            parts: List[Path] = []
+            errors: List[str] = []
+            for i, (s, e) in enumerate(segs):
+                tag = f"seg{i:02d}"
+                if source_file:
+                    if Path(source_file).exists():
+                        src, err = _cut_local(Path(source_file), s, e - s, work, tag)
+                    else:
+                        src, err = None, f"file tidak ditemukan: {source_file}"
+                else:
+                    src, err = _download_segment(source_url, s, e, work, tag, variants, has_cookies)
+                if not src:
+                    errors.append(f"seg{i + 1} {fmt_hms(s)}: {err}")
+                    continue
+                part = work / f"part{i:02d}.mp4"
+                ok, err = _make_part(src, part)
                 src.unlink(missing_ok=True)
+                if not ok or not part.exists():
+                    errors.append(f"seg{i + 1} render: {err}")
+                    continue
+                parts.append(part)
+
+            if not parts:
+                msg = f"Sumber gagal: {errors[0] if errors else 'tidak ada segmen'}"
             else:
-                msg = f"Render gagal: {err}"
+                merged = work / "merged.mp4"
+                ok, err = _concat(parts, merged, work)
+                if not ok or not merged.exists():
+                    msg = f"Gabung gagal: {err}"
+                else:
+                    vo_path = out_dir / "intro_vo.mp3"
+                    vo = vo_path if _make_vo(intro, vo_path) else None
+                    final = out_dir / "final_916_short.mp4"
+                    ok, err = _finalize(merged, vo, hook, final, max_sec, True, work)
+                    if not ok:
+                        ok, err = _finalize(merged, vo, hook, final, max_sec, False, work)
+                    if ok and final.exists():
+                        ok_all = True
+                        dur = int(round(_probe_duration(final))) or plan_total
+                        msg = f"Render 9:16 selesai ({len(parts)} segmen, {dur}s)"
+                        if errors:
+                            msg += f"; {len(errors)} segmen gagal dilewati"
+                    else:
+                        msg = f"Render gagal: {err}"
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
 
     rooms = state.setdefault("rooms", {})
     rooms["GM"] = {"status": "ACTIVE", "note": f"ACC diproses: {title[:48]}"}
-    rooms["INTELIJEN"] = {"status": "ACTIVE", "note": f"Window {window[:40]}"}
-    rooms["KURATOR"] = {"status": "ACTIVE", "note": f"Potongan {dur}s" if dur else "Menunggu sumber & window"}
+    rooms["INTELIJEN"] = {"status": "ACTIVE", "note": f"{n_segs} segmen" if n_segs else "Menunggu window"}
+    rooms["KURATOR"] = {
+        "status": "ACTIVE",
+        "note": f"Kompilasi {n_segs} momen, {plan_total}s" if plan_total else "Menunggu sumber & window",
+    }
     rooms["EDITOR"] = {"status": "ACTIVE", "note": msg[:120]}
     rooms["QA_PUB"] = {
         "status": "ACTIVE",
@@ -271,7 +340,11 @@ def main() -> None:
     sample: Dict[str, Any] = {
         "upload_privacy": "private",
         "clip_bounds_sec": {"min": 60, "max": 90},
-        "pending_approval": {"title": "Tes", "source_window": "00:10:00 - 00:11:08", "source_url": ""},
+        "pending_approval": {
+            "title": "Tes",
+            "source_window": "00:10:00 - 00:10:15 | 00:20:00 - 00:20:15 | 00:30:00 - 00:30:15 | 00:40:00 - 00:40:15",
+            "source_url": "",
+        },
         "tasks": [],
     }
     print(run_approved_pipeline(sample).get("pipeline_result"))
