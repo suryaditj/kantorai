@@ -293,6 +293,31 @@ def main() -> None:
         pending.update({
             "source_url": env_url, "source_file": "", "analyzed_url": "",
             "search_range": "", "approved": False,
+
+    # kata kunci dari input workflow: AI cari video sendiri
+    query = (os.getenv("SEARCH_QUERY") or "").strip()
+    if query and not env_url and not str(pending.get("source_url") or "").strip():
+        found = None
+        try:
+            from video_search import find_video
+            found = find_video(query, skip=state.get("used_urls", []))
+        except Exception as e:
+            state["last_run_log"] = f"Cari video gagal: {str(e)[:150]}"
+        if not found:
+            if not str(state.get("last_run_log", "")).startswith("Cari video gagal"):
+                state["last_run_log"] = f"Tidak ada video cocok untuk '{query}'"[:200]
+            save_state(state_path, state)
+            print(state["last_run_log"])
+            return
+        pending.update({
+            "source_url": found["url"], "source_file": "", "analyzed_url": "",
+            "search_range": "", "approved": False,
+        })
+        used = state.setdefault("used_urls", [])
+        used.append(found["url"])
+        state["used_urls"] = used[-50:]
+        print(f"Video ditemukan: {found['title']} ({found['url']})")
+            
         })
     # mode otomatis (default nyala): setelah AI memilih momen, langsung render tanpa ACC manual
     auto = state.get("auto_mode", True) is not False
