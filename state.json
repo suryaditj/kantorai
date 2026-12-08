@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-08T12:58:14+07:00",
+  "updated_at": "2026-12-08T13:09:56+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6-luna",
-  "batch_calls_today": 2,
+  "batch_calls_today": 3,
   "upload_privacy": "private",
   "clip_bounds_sec": {
     "min": 60,
@@ -11,15 +11,15 @@
   "rooms": {
     "GM": {
       "status": "ACTIVE",
-      "note": "Prioritaskan reaksi streamer yang autentik, lalu potong rapat sampai payoff—jangan mengarang kejadian atau klaim live hari ini."
+      "note": "Pilih bagian ini: paniknya jelas, dialognya ramai, dan build-up menuju kekalahan kuat."
     },
     "INTELIJEN": {
       "status": "ACTIVE",
-      "note": "Pantau live stream MLBB & PUBG"
+      "note": "Video 03:53:53 dianalisis (subtitle)"
     },
     "KURATOR": {
       "status": "ACTIVE",
-      "note": "Segmen 850s-918s (mode uji)"
+      "note": "Momen terpilih 03:42:00 - 03:43:30"
     },
     "EDITOR": {
       "status": "ACTIVE",
@@ -45,11 +45,12 @@
   "pending_approval": {
     "id": "batch-001",
     "approved": false,
-    "title": "Satu Detik Lagi, Auto Panik!",
-    "hook": "HP tinggal seupil, musuh makin dekat—teriakan paniknya lebih kencang dari gameplay!",
-    "intro_vo": "Di MLBB atau PUBG, situasi paling kacau justru sering melahirkan momen paling lucu. Siap-siap lihat keputusan sepersekian detik yang bikin satu tim ikut tegang.",
-    "source_window": "Cari VOD/live terbaru: 60–90 detik sekitar momen HP kritis, dikepung, atau hampir kalah; verifikasi konteks dan izin klip sebelum tayang.",
-    "source_url": "https://www.youtube.com/live/xteVYM6GFgs?si=K6K6ulA45WlCm--r"
+    "title": "PANIK! SALAH MASUK ZONA, TIM MULAI KEJANG-KEJANG",
+    "hook": "Zona bocor, posisi kacau, dan tim mulai panik total!",
+    "intro_vo": "Mereka bingung harus tabrak kanan atau naik ke atas, sementara teman satu tim sudah sekarat dan musuh siap menghabisi.",
+    "source_window": "03:42:00 - 03:43:30",
+    "source_url": "https://www.youtube.com/live/xteVYM6GFgs?si=K6K6ulA45WlCm--r",
+    "analyzed_url": "https://www.youtube.com/live/xteVYM6GFgs?si=K6K6ulA45WlCm--r"
   },
   "tasks": [
     {
@@ -60,7 +61,7 @@
       "status": "Selesai"
     }
   ],
-  "last_run_log": "Analisis video gagal: Info video gagal: ERROR: [youtube] xteVYM6GFgs: Requested format is not available. Use --list-formats for a list of available formats ",
+  "last_run_log": "Momen dipilih AI: 03:42:00 - 03:43:30. Cek lalu set approved true",
   "last_output": {
     "final_video": "output/final_916_short.mp4",
     "voiceover": "output/intro_vo.mp3",
