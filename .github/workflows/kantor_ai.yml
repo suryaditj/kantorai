@@ -34,8 +34,16 @@ jobs:
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
         run: |
           if [ -n "$YT_COOKIES" ]; then
-            printf '%s' "$YT_COOKIES" > "$RUNNER_TEMP/cookies.txt"
+            printf '%s\n' "$YT_COOKIES" > "$RUNNER_TEMP/cookies.txt"
             echo "YT_COOKIES_FILE=$RUNNER_TEMP/cookies.txt" >> "$GITHUB_ENV"
+            echo "Cookies terpasang: $(wc -l < "$RUNNER_TEMP/cookies.txt") baris"
+            if head -n1 "$RUNNER_TEMP/cookies.txt" | grep -q "Netscape"; then
+              echo "Header Netscape: ADA"
+            else
+              echo "Header Netscape: TIDAK ADA"
+            fi
+          else
+            echo "Secret YT_COOKIES KOSONG atau tidak terbaca"
           fi
 
       - name: Run manager.py
