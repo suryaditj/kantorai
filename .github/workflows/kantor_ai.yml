@@ -29,6 +29,15 @@ jobs:
           pip install --upgrade pip
           pip install -U yt-dlp edge-tts
 
+      - name: Siapkan cookies YouTube (opsional)
+        env:
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
+        run: |
+          if [ -n "$YT_COOKIES" ]; then
+            printf '%s' "$YT_COOKIES" > "$RUNNER_TEMP/cookies.txt"
+            echo "YT_COOKIES_FILE=$RUNNER_TEMP/cookies.txt" >> "$GITHUB_ENV"
+          fi
+
       - name: Run manager.py
         env:
           GARINC_BASE_URL: "https://garinc.my.id/v1"
