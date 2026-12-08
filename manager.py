@@ -6,17 +6,16 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 import config as cfg
 from clip_worker import run_approved_pipeline
-from moment_finder import analyze_video, fmt_hms
+from moment_finder import analyze_video, fit_windows, fmt_hms, format_windows, parse_windows
 
 MODEL_NAME = os.getenv("AI_MODEL") or "gpt-6-luna"
 
 URL_PATTERN = re.compile(r"https?://[^\s\]\)\"'`]+")
 TIME_RANGE = re.compile(r"\d+(?::\d{2}){1,2}\s*-\s*\d+(?::\d{2}){1,2}")
-TIME_PAIR = re.compile(r"(\d+(?::\d{2}){1,2})\s*-\s*(\d+(?::\d{2}){1,2})")
 
 
 def now_jakarta_iso() -> str:
@@ -40,27 +39,29 @@ def _find_url(raw: Any) -> str:
     return m.group(0).rstrip("/") if m else ""
 
 
-def _to_sec(token: str) -> int:
-    sec = 0
-    for part in token.split(":"):
-        sec = sec * 60 + int(part)
-    return sec
+def _draft_windows(draft: Dict[str, Any]) -> List[Tuple[int, int]]:
+    """Ambil daftar segmen dari jawaban AI (kunci 'segments', cadangan 'source_window')."""
+    raw = draft.get("segments")
+    parts: List[str] = []
+    if isinstance(raw, list):
+        for x in raw:
+            if isinstance(x, dict):
+                x = f"{x.get('start', '')} - {x.get('end', '')}"
+            parts.append(str(x))
+    elif isinstance(raw, str):
+        parts.append(raw)
+    if not parts:
+        parts.append(str(draft.get("source_window") or ""))
+    return parse_windows(" | ".join(parts))
 
 
-def _normalize_window(text: str, duration: float, min_sec: int, max_sec: int, fallback_center: float) -> str:
-    m = TIME_PAIR.search(text or "")
-    if m:
-        start, end = _to_sec(m.group(1)), _to_sec(m.group(2))
-    else:
-        start = max(0, int(fallback_center) - 35)
-        end = start + 70
-    length = max(min_sec, min(max_sec, end - start)) if end > start else min_sec
-    start = max(0, start)
-    end = start + length
-    if duration and end > duration:
-        end = int(duration)
-        start = max(0, end - length)
-    return f"{fmt_hms(start)} - {fmt_hms(end)}"
+def _fallback_windows(info: Dict[str, Any], half: int = 7) -> List[Tuple[int, int]]:
+    """Cadangan: potongan 14 detik di pusat tiap kandidat teratas."""
+    out: List[Tuple[int, int]] = []
+    for c in (info.get("candidates") or [])[:6]:
+        mid = int((c["lo"] + c["hi"]) / 2)
+        out.append((max(0, mid - half), mid + half))
+    return out
 
 
 def _get_state_file() -> Path:
@@ -229,15 +230,19 @@ def call_luna_once(state: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def call_luna_pick(info: Dict[str, Any], min_sec: int, max_sec: int) -> Dict[str, Any]:
+    target = (min_sec + max_sec) // 2
     system_text = (
         "Kamu adalah General Manager tim AI Clipper Gaming (YouTube Shorts & TikTok). "
-        "Kamu diberi beberapa kandidat bagian video beserta transkripnya. "
-        "Pilih SATU momen paling seru (panik, teriak, kaget, clutch, lucu). "
+        "Kamu diberi beberapa kandidat bagian dari satu video live yang panjang, lengkap dengan transkripnya. "
+        "Susun SATU klip kompilasi dari 4-6 momen paling seru (panik, teriak, kaget, clutch, lucu) "
+        "yang diambil dari kandidat BERBEDA, supaya penonton tidak bosan. "
         "Balas HANYA JSON valid tanpa markdown dengan kunci: "
-        '{"title":"...","hook":"...","intro_vo":"...","source_window":"...","gm_note":"..."}. '
-        f"source_window WAJIB format 'HH:MM:SS - HH:MM:SS', panjang {min_sec}-{max_sec} detik, "
-        "dan berada di dalam salah satu kandidat. "
-        "Hook dan intro_vo harus sesuai isi transkrip, jangan mengarang kejadian. "
+        '{"title":"...","hook":"...","intro_vo":"...","segments":["HH:MM:SS - HH:MM:SS","..."],"gm_note":"..."}. '
+        "Tiap segmen berdurasi 8-20 detik, berada di dalam salah satu kandidat, dan tidak saling tumpang tindih. "
+        f"Total durasi semua segmen {min_sec}-{max_sec} detik (target sekitar {target} detik). "
+        "Segmen pertama = momen paling seru sebagai pancingan; segmen berikutnya urut sesuai waktu video. "
+        "Hook (judul teks di layar) dan intro_vo (maksimal 2 kalimat pendek) harus sesuai isi transkrip, "
+        "jangan mengarang kejadian. "
         "gm_note maksimal 100 karakter. Bahasa Indonesia santai dan singkat."
     )
     lines = [f"Judul video: {info.get('title', '')}", f"Durasi: {fmt_hms(info.get('duration', 0))}", ""]
@@ -246,7 +251,8 @@ def call_luna_pick(info: Dict[str, Any], min_sec: int, max_sec: int) -> Dict[str
         lines.append(f"Kandidat {i}: {fmt_hms(c['lo'])} - {fmt_hms(c['hi'])}{heat}")
         lines.append(c.get("text") or "(tanpa transkrip)")
         lines.append("")
-    return _chat_json(system_text, "\n".join(lines), max_tokens=500)
+    lines.append("Susun klip kompilasi dari kandidat di atas.")
+    return _chat_json(system_text, "\n".join(lines), max_tokens=700)
 
 
 def main() -> None:
@@ -271,14 +277,14 @@ def main() -> None:
             p["source_url"] = ""
             p["source_file"] = ""
             p["analyzed_url"] = ""
-            state["last_run_log"] = f"Render sukses ({MODEL_NAME})"
+            state["last_run_log"] = f"Render sukses ({MODEL_NAME}): {pr.get('msg', '')}"[:200]
         else:
             state["last_run_log"] = f"Render gagal: {pr.get('msg', '')}"[:200]
         save_state(state_path, state)
         print(state["last_run_log"])
         return
 
-    # 2) Ada link video: AI cari momen sendiri
+    # 2) Ada link video: AI memilih beberapa momen sendiri
     source_url = str(pending.get("source_url") or "").strip()
     if source_url and not pending.get("source_file"):
         if pending.get("analyzed_url") == source_url:
@@ -302,14 +308,19 @@ def main() -> None:
             return
 
         draft = res.get("draft") or {}
-        first = info["candidates"][0]
-        window = _normalize_window(
-            str(draft.get("source_window") or ""),
-            float(info.get("duration") or 0),
-            min_sec,
-            max_sec,
-            (first["lo"] + first["hi"]) / 2,
-        )
+        duration = float(info.get("duration") or 0)
+        ai_wins = _draft_windows(draft)
+        # kalau AI hanya memberi <3 segmen, tambah dari kandidat teratas supaya tetap kompilasi
+        wins = ai_wins if len(ai_wins) >= 3 else ai_wins + _fallback_windows(info)
+        segs = fit_windows(wins, duration, min_sec, max_sec)
+        if not segs:
+            state["last_run_log"] = "Susun momen gagal: jawaban AI tanpa waktu valid; isi source_window manual"
+            save_state(state_path, state)
+            print(state["last_run_log"])
+            return
+
+        total = sum(e - s for s, e in segs)
+        window_str = format_windows(segs)
         new_p = dict(pending)
         new_p.update({
             "id": pending.get("id") or "batch-001",
@@ -317,7 +328,8 @@ def main() -> None:
             "title": str(draft.get("title") or pending.get("title") or "Klip Gaming Viral"),
             "hook": str(draft.get("hook") or pending.get("hook") or "Detik panik yang bikin semua kaget!"),
             "intro_vo": str(draft.get("intro_vo") or pending.get("intro_vo") or "Lihat momen penentu ini sampai habis."),
-            "source_window": window,
+            "source_window": window_str,
+            "video_duration": int(duration),
             "source_url": source_url,
             "analyzed_url": source_url,
         })
@@ -326,10 +338,12 @@ def main() -> None:
         rooms.setdefault("INTELIJEN", {"status": "ACTIVE", "note": ""})["note"] = (
             f"Video {fmt_hms(info.get('duration', 0))} dianalisis ({info.get('source')})"
         )
-        rooms.setdefault("KURATOR", {"status": "ACTIVE", "note": ""})["note"] = f"Momen terpilih {window}"
+        rooms.setdefault("KURATOR", {"status": "ACTIVE", "note": ""})["note"] = (
+            f"{len(segs)} momen terpilih, total {total}s"
+        )
         if draft.get("gm_note"):
             rooms.setdefault("GM", {"status": "ACTIVE", "note": ""})["note"] = str(draft["gm_note"])[:140]
-        state["last_run_log"] = f"Momen dipilih AI: {window}. Cek lalu set approved true"
+        state["last_run_log"] = f"Momen dipilih AI: {len(segs)} segmen, total {total}s. Cek lalu set approved true"
         save_state(state_path, state)
         print(state["last_run_log"])
         return
