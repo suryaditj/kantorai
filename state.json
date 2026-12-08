@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-08T13:09:56+07:00",
+  "updated_at": "2026-12-08T13:36:20+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6-luna",
-  "batch_calls_today": 3,
+  "batch_calls_today": 4,
   "upload_privacy": "private",
   "clip_bounds_sec": {
     "min": 60,
@@ -11,7 +11,7 @@
   "rooms": {
     "GM": {
       "status": "ACTIVE",
-      "note": "Pilih bagian ini: paniknya jelas, dialognya ramai, dan build-up menuju kekalahan kuat."
+      "note": "Buka dengan momen panik, lalu susun momen lain sesuai urutan waktu."
     },
     "INTELIJEN": {
       "status": "ACTIVE",
@@ -19,7 +19,7 @@
     },
     "KURATOR": {
       "status": "ACTIVE",
-      "note": "Momen terpilih 03:42:00 - 03:43:30"
+      "note": "5 momen terpilih, total 75s"
     },
     "EDITOR": {
       "status": "ACTIVE",
@@ -45,12 +45,13 @@
   "pending_approval": {
     "id": "batch-001",
     "approved": false,
-    "title": "PANIK! SALAH MASUK ZONA, TIM MULAI KEJANG-KEJANG",
-    "hook": "Zona bocor, posisi kacau, dan tim mulai panik total!",
-    "intro_vo": "Mereka bingung harus tabrak kanan atau naik ke atas, sementara teman satu tim sudah sekarat dan musuh siap menghabisi.",
-    "source_window": "03:42:00 - 03:43:30",
+    "title": "Panik di Last Zone, Malah Kejang-Kejang!",
+    "hook": "“Kita udah step… bentar lagi kejang-kejang!”",
+    "intro_vo": "Latihan malah bikin satu tim ikut panik. Dari telat masuk game sampai bingung cari arah!",
+    "source_window": "03:43:05 - 03:43:20 | 00:06:20 - 00:06:35 | 00:16:00 - 00:16:15 | 00:25:00 - 00:25:15 | 00:35:10 - 00:35:25",
     "source_url": "https://www.youtube.com/live/xteVYM6GFgs?si=K6K6ulA45WlCm--r",
-    "analyzed_url": ""
+    "analyzed_url": "https://www.youtube.com/live/xteVYM6GFgs?si=K6K6ulA45WlCm--r",
+    "video_duration": 14033
   },
   "tasks": [
     {
@@ -61,7 +62,7 @@
       "status": "Selesai"
     }
   ],
-  "last_run_log": "Momen dipilih AI: 03:42:00 - 03:43:30. Cek lalu set approved true",
+  "last_run_log": "Momen dipilih AI: 5 segmen, total 75s. Cek lalu set approved true",
   "last_output": {
     "final_video": "output/final_916_short.mp4",
     "voiceover": "output/intro_vo.mp3",
