@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-08T14:22:04+07:00",
+  "updated_at": "2026-12-08T18:35:05+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6-luna",
-  "batch_calls_today": 5,
+  "batch_calls_today": 6,
   "upload_privacy": "private",
   "clip_bounds_sec": {
     "min": 60,
@@ -11,7 +11,7 @@
   "rooms": {
     "GM": {
       "status": "ACTIVE",
-      "note": "ACC diproses: Sendirian Dikepung, Malah Menang?!"
+      "note": "Potong cepat saat teriakan panik, tambahkan zoom, shake, dan subtitle besar."
     },
     "INTELIJEN": {
       "status": "ACTIVE",
@@ -45,10 +45,10 @@
   "pending_approval": {
     "id": "batch-001",
     "approved": false,
-    "title": "Sendirian Dikepung, Malah Menang?!",
-    "hook": "SENDIRIAN MASUK SANGKAR SINGA… BISA MENANG?!",
-    "intro_vo": "Dikepung sendirian, tapi dia malah menang! Lanjut, tim panik saat musuh mulai mendekat.",
-    "source_window": "03:20:40 - 03:21:00 | 00:37:50 - 00:38:10 | 01:18:30 - 01:18:50",
+    "title": "PANIK TOTAL: LORD DATANG, CIRCLE MENYEMPIT!",
+    "hook": "Dua detik lagi menang, tapi semuanya berubah jadi mode bertahan hidup.",
+    "intro_vo": "Di MLBB, base tinggal napas terakhir. Di PUBG, circle mengunci dari segala arah—siapa yang tumbang duluan?",
+    "source_window": "00:18:20 - 00:19:45",
     "source_url": "",
     "analyzed_url": "",
     "video_duration": 14033,
@@ -63,7 +63,7 @@
       "status": "Selesai"
     }
   ],
-  "last_run_log": "Render sukses (gpt-6-luna): Render 9:16 selesai (3 segmen, 60s)",
+  "last_run_log": "Naskah baru siap di-ACC via gpt-6-luna",
   "last_output": {
     "final_video": "output/final_916_short.mp4",
     "voiceover": "output/intro_vo.mp3",
