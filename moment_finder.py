@@ -10,6 +10,20 @@ CAND_COUNT = 8      # jumlah kandidat bagian video yang dikirim ke AI
 CAND_GAP_SEC = 90   # jarak minimal antar kandidat
 CAND_HALF_SEC = 60  # tiap kandidat = pusat +/- 60 detik
 
+# Kata yang sering muncul saat momen panik/teriak/clutch (untuk menilai transkrip)
+HOT_WORDS = {
+    "anjir", "anjay", "anjrit", "njir", "waduh", "aduh", "gila", "sumpah", "mati", "tolong",
+    "bahaya", "cepat", "cepetan", "kena", "habis", "kalah", "menang", "sikat", "musuh", "zona",
+    "panik", "kejang", "woi", "woy", "lari", "kabur", "revive", "knock", "down", "snipe",
+    "granat", "clutch", "retri", "lord", "rotasi", "tembak", "lawan", "bantu", "help", "wah",
+}
+
+
+def _score_text(tx: str) -> int:
+    words = re.findall(r"[a-zA-Z']+", tx.lower())
+    hot = sum(1 for w in words if w in HOT_WORDS)
+    return len(words) + 3 * tx.count("!") + 4 * hot
+
 
 def fmt_hms(sec: float) -> str:
     sec = int(max(0, sec))
@@ -179,24 +193,30 @@ def _fetch_subs(url: str, out_dir: Path) -> List[Tuple[float, float, str]]:
     return []
 
 
-def _pick_centers(heatmap: List[Dict[str, Any]], segs, n: int = CAND_COUNT) -> List[Tuple[float, float]]:
+def _pick_centers(heatmap: List[Dict[str, Any]], segs, n: int = CAND_COUNT,
+                  gap: int = CAND_GAP_SEC, rng=None) -> List[Tuple[float, float]]:
+    lo_r, hi_r = rng if rng else (0.0, float("inf"))
     centers: List[Tuple[float, float]] = []
     if heatmap:
         peaks = sorted(heatmap, key=lambda h: h.get("value", 0), reverse=True)
         for h in peaks:
             c = (float(h["start_time"]) + float(h["end_time"])) / 2
-            if all(abs(c - x[0]) > CAND_GAP_SEC for x in centers):
+            if not (lo_r <= c <= hi_r):
+                continue
+            if all(abs(c - x[0]) > gap for x in centers):
                 centers.append((c, float(h.get("value", 0))))
             if len(centers) >= n:
                 break
     if len(centers) < n and segs:
         buckets: Dict[int, int] = {}
         for st, _en, tx in segs:
-            b = int(st // 60)
-            buckets[b] = buckets.get(b, 0) + len(tx.split()) + 3 * tx.count("!")
+            if not (lo_r <= st < hi_r):
+                continue
+            b = int(st // 20)
+            buckets[b] = buckets.get(b, 0) + _score_text(tx)
         for b, _sc in sorted(buckets.items(), key=lambda kv: kv[1], reverse=True):
-            c = b * 60 + 30
-            if all(abs(c - x[0]) > CAND_GAP_SEC for x in centers):
+            c = b * 20 + 10
+            if all(abs(c - x[0]) > gap for x in centers):
                 centers.append((float(c), 0.0))
             if len(centers) >= n:
                 break
@@ -214,7 +234,98 @@ def _text_between(segs, lo: float, hi: float) -> str:
     return "\n".join(out)[:1200]
 
 
-def analyze_video(url: str, out_dir: Path, min_sec: int, max_sec: int) -> Dict[str, Any]:
+def _measure_levels(path: Path, offset: float = 0.0) -> List[Tuple[float, float]]:
+    """Ukur kerasnya suara per 2 detik dengan ffmpeg -> [(detik, dB)]."""
+    af = (
+        "aformat=sample_rates=8000:channel_layouts=mono,asetnsamples=n=16000:p=0,"
+        "astats=metadata=1:reset=1,"
+        "ametadata=mode=print:key=lavfi.astats.Overall.RMS_level:file=-"
+    )
+    try:
+        p = subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-af", af, "-f", "null", "-"],
+            capture_output=True, text=True, timeout=1500,
+        )
+    except Exception:
+        return []
+    out: List[Tuple[float, float]] = []
+    t = None
+    for line in (p.stdout or "").splitlines():
+        if line.startswith("frame:"):
+            m = re.search(r"pts_time:([\d.]+)", line)
+            t = float(m.group(1)) if m else None
+        elif "RMS_level=" in line and t is not None:
+            v = line.split("=", 1)[1].strip()
+            try:
+                db = float(v)
+            except ValueError:
+                db = -90.0
+            out.append((t + offset, max(db, -90.0)))
+    return out
+
+
+def _audio_levels(url: str, out_dir: Path, rng=None) -> List[Tuple[float, float]]:
+    """Unduh audio kualitas terendah (kecil) lalu ukur kerasnya suara."""
+    for old in out_dir.glob("aud.*"):
+        old.unlink()
+    args = ["--no-playlist", "--retries", "3", "-f", "worstaudio/bestaudio",
+            "-o", str(out_dir / "aud.%(ext)s")]
+    offset = 0.0
+    if rng:
+        args += ["--download-sections", f"*{int(rng[0])}-{int(rng[1])}"]
+        offset = float(rng[0])
+    ok, _out, _err = _ytdlp(args + [url], 900)
+    files = sorted(out_dir.glob("aud.*")) if ok else []
+    if not files:
+        return []
+    levels = _measure_levels(files[0], offset)
+    for f in out_dir.glob("aud.*"):
+        f.unlink()
+    return levels
+
+
+def _audio_centers(levels: List[Tuple[float, float]], segs, n: int, gap: int,
+                   rng=None) -> List[Tuple[float, float]]:
+    """Pilih pusat kandidat dari suara paling keras (+ bonus kata panik di transkrip).
+    Mengembalikan [(detik, skor_keras 0..1)]."""
+    buckets: Dict[int, List[float]] = {}
+    for t, db in levels:
+        if rng and not (rng[0] <= t < rng[1]):
+            continue
+        buckets.setdefault(int(t // 20), []).append(db)
+    if not buckets:
+        return []
+    all_db = sorted(db for v in buckets.values() for db in v)
+    med = all_db[len(all_db) // 2]
+    p95 = all_db[min(len(all_db) - 1, int(len(all_db) * 0.95))]
+    span = max(p95 - med, 3.0)
+
+    tx: Dict[int, int] = {}
+    for st, _en, text in segs:
+        b = int(st // 20)
+        if b in buckets:
+            tx[b] = tx.get(b, 0) + _score_text(text)
+    tmax = max(tx.values()) if tx else 0
+
+    scored = []
+    for b, v in buckets.items():
+        top = sorted(v, reverse=True)[:3]
+        a = (sum(top) / len(top) - med) / span
+        s = (tx.get(b, 0) / tmax) if tmax else 0.0
+        scored.append((a + 0.5 * s, b, a))
+    scored.sort(reverse=True)
+
+    centers: List[Tuple[float, float]] = []
+    for _total, b, a in scored:
+        c = b * 20 + 10
+        if all(abs(c - x[0]) > gap for x in centers):
+            centers.append((float(c), float(max(0.0, min(1.0, a)))))
+        if len(centers) >= n:
+            break
+    return centers
+
+
+def analyze_video(url: str, out_dir: Path, min_sec: int, max_sec: int, search_range: str = "") -> Dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     ok, out, err = _ytdlp(["-J", "--no-playlist", "--skip-download", "--ignore-no-formats-error", url], 180)
@@ -232,19 +343,44 @@ def analyze_video(url: str, out_dir: Path, min_sec: int, max_sec: int) -> Dict[s
     if duration and duration < min_sec:
         return {"ok": False, "reason": f"Video {int(duration)}s lebih pendek dari batas min {min_sec}s"}
 
+    # batas area pencarian (opsional): hanya cari momen di rentang ini, mis. bagian yang ada game-nya
+    rng = None
+    sr = parse_windows(search_range)
+    if sr:
+        r_lo = float(sr[0][0])
+        r_hi = float(min(sr[0][1], duration) if duration else sr[0][1])
+        if r_hi - r_lo >= min_sec:
+            rng = (r_lo, r_hi)
+
     heatmap = info.get("heatmap") or []
     segs = _fetch_subs(url, out_dir)
-    centers = _pick_centers(heatmap, segs)
+    # utama: suara paling keras (teriakan, game ramai) -> tidak perlu search_range
+    levels = _audio_levels(url, out_dir, rng)
+    loud_mode = bool(levels)
+    if loud_mode:
+        centers = [(c, 0.0, loud) for c, loud in _audio_centers(levels, segs, n=8, gap=60, rng=rng)]
+        half = 40
+    else:
+        # cadangan: grafik putar ulang / transkrip
+        if rng:
+            raw = _pick_centers(heatmap, segs, n=10, gap=40, rng=rng)
+            half = 40
+        else:
+            raw = _pick_centers(heatmap, segs)
+            half = CAND_HALF_SEC
+        centers = [(c, heat, 0.0) for c, heat in raw]
     if not centers:
-        return {"ok": False, "reason": "Tidak ada subtitle/heatmap; isi source_window manual"}
+        return {"ok": False, "reason": "Tidak ada audio/subtitle/heatmap yang terbaca; isi source_window manual"}
 
+    lo_lim, hi_lim = rng if rng else (0.0, duration if duration else float("inf"))
     candidates = []
-    for c, heat in centers:
-        lo = max(0.0, c - CAND_HALF_SEC)
-        hi = min(duration, c + CAND_HALF_SEC) if duration else c + CAND_HALF_SEC
-        candidates.append({"lo": lo, "hi": hi, "heat": heat, "text": _text_between(segs, lo, hi)})
+    for c, heat, loud in centers:
+        lo = max(lo_lim, c - half)
+        hi = min(hi_lim, c + half)
+        candidates.append({"lo": lo, "hi": hi, "heat": heat, "loud": loud, "text": _text_between(segs, lo, hi)})
 
-    src = "+".join(x for x, has in (("heatmap", bool(heatmap)), ("subtitle", bool(segs))) if has)
+    src = "+".join(x for x, has in (
+        ("audio", loud_mode), ("heatmap", bool(heatmap)), ("subtitle", bool(segs))) if has)
     return {
         "ok": True,
         "title": str(info.get("title") or ""),
