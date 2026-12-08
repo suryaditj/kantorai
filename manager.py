@@ -233,9 +233,13 @@ def call_luna_pick(info: Dict[str, Any], min_sec: int, max_sec: int) -> Dict[str
     target = (min_sec + max_sec) // 2
     system_text = (
         "Kamu adalah General Manager tim AI Clipper Gaming (YouTube Shorts & TikTok). "
-        "Kamu diberi beberapa kandidat bagian dari satu video live yang panjang, lengkap dengan transkripnya. "
-        "Susun SATU klip kompilasi dari 4-6 momen paling seru (panik, teriak, kaget, clutch, lucu) "
+        "Kamu diberi beberapa kandidat bagian dari satu video live yang panjang, lengkap dengan transkrip otomatis "
+        "(tanpa tanda baca; momen seru biasanya ditandai teriakan, kata kaget, dialog cepat dan ramai). "
+        "Skor 'suara keras' yang tinggi berarti banyak teriakan/aksi di bagian itu. "
+        "Susun SATU klip kompilasi dari 3-6 momen paling seru (panik, teriak, kaget, clutch, lucu) "
         "yang diambil dari kandidat BERBEDA, supaya penonton tidak bosan. "
+        "ABAIKAN bagian yang hanya obrolan santai, lobby, menunggu, atau intro/outro; hanya ambil momen aksi di dalam game. "
+        "Lebih baik 3 momen yang kuat daripada 6 momen yang lemah. "
         "Balas HANYA JSON valid tanpa markdown dengan kunci: "
         '{"title":"...","hook":"...","intro_vo":"...","segments":["HH:MM:SS - HH:MM:SS","..."],"gm_note":"..."}. '
         "Tiap segmen berdurasi 8-20 detik, berada di dalam salah satu kandidat, dan tidak saling tumpang tindih. "
@@ -248,11 +252,31 @@ def call_luna_pick(info: Dict[str, Any], min_sec: int, max_sec: int) -> Dict[str
     lines = [f"Judul video: {info.get('title', '')}", f"Durasi: {fmt_hms(info.get('duration', 0))}", ""]
     for i, c in enumerate(info.get("candidates", []), 1):
         heat = f", skor putar ulang {int(c['heat'] * 100)}%" if c.get("heat") else ""
-        lines.append(f"Kandidat {i}: {fmt_hms(c['lo'])} - {fmt_hms(c['hi'])}{heat}")
+        loud = f", suara keras {int(c['loud'] * 100)}%" if c.get("loud") else ""
+        lines.append(f"Kandidat {i}: {fmt_hms(c['lo'])} - {fmt_hms(c['hi'])}{heat}{loud}")
         lines.append(c.get("text") or "(tanpa transkrip)")
         lines.append("")
     lines.append("Susun klip kompilasi dari kandidat di atas.")
     return _chat_json(system_text, "\n".join(lines), max_tokens=700)
+
+
+def _render_now(state: Dict[str, Any], state_path: Path) -> None:
+    state = run_approved_pipeline(state)
+    p = state["pending_approval"]
+    p["approved"] = False
+    pr = state.get("pipeline_result") or {}
+    if pr.get("ok"):
+        state["last_source"] = p.get("source_url") or p.get("source_file") or ""
+        p["source_url"] = ""
+        p["source_file"] = ""
+        p["analyzed_url"] = ""
+        if "search_range" in p:
+            p["search_range"] = ""
+        state["last_run_log"] = f"Render sukses ({MODEL_NAME}): {pr.get('msg', '')}"[:200]
+    else:
+        state["last_run_log"] = f"Render gagal: {pr.get('msg', '')}"[:200]
+    save_state(state_path, state)
+    print(state["last_run_log"])
 
 
 def main() -> None:
@@ -260,40 +284,42 @@ def main() -> None:
     state_path = _get_state_file()
     state = load_state(state_path)
 
-    pending = state.get("pending_approval") or {}
+    pending = state.setdefault("pending_approval", {})
     rooms = state.setdefault("rooms", {})
+
+    # link dari input workflow (opsional, env SOURCE_URL): dianggap perintah baru
+    env_url = _find_url(os.getenv("SOURCE_URL") or "")
+    if env_url and env_url != str(pending.get("source_url") or "").strip():
+        pending.update({
+            "source_url": env_url, "source_file": "", "analyzed_url": "",
+            "search_range": "", "approved": False,
+        })
+    # mode otomatis (default nyala): setelah AI memilih momen, langsung render tanpa ACC manual
+    auto = state.get("auto_mode", True) is not False
     bounds = state.get("clip_bounds_sec") or {"min": 60, "max": 90}
     min_sec = int(bounds.get("min", 60))
     max_sec = int(bounds.get("max", 90))
 
     # 1) Sudah di-ACC: render video
     if pending.get("approved") is True:
-        state = run_approved_pipeline(state)
-        p = state["pending_approval"]
-        p["approved"] = False
-        pr = state.get("pipeline_result") or {}
-        if pr.get("ok"):
-            state["last_source"] = p.get("source_url") or p.get("source_file") or ""
-            p["source_url"] = ""
-            p["source_file"] = ""
-            p["analyzed_url"] = ""
-            state["last_run_log"] = f"Render sukses ({MODEL_NAME}): {pr.get('msg', '')}"[:200]
-        else:
-            state["last_run_log"] = f"Render gagal: {pr.get('msg', '')}"[:200]
-        save_state(state_path, state)
-        print(state["last_run_log"])
+        _render_now(state, state_path)
         return
 
     # 2) Ada link video: AI memilih beberapa momen sendiri
     source_url = str(pending.get("source_url") or "").strip()
     if source_url and not pending.get("source_file"):
         if pending.get("analyzed_url") == source_url:
+            if auto:
+                pending["approved"] = True
+                _render_now(state, state_path)
+                return
             state["last_run_log"] = "Naskah untuk link ini sudah siap, tunggu ACC (kosongkan analyzed_url untuk analisis ulang)"
             save_state(state_path, state)
             print(state["last_run_log"])
             return
 
-        info = analyze_video(source_url, Path("output"), min_sec, max_sec)
+        search_range = str(pending.get("search_range") or "").strip()
+        info = analyze_video(source_url, Path("output"), min_sec, max_sec, search_range)
         if not info.get("ok"):
             state["last_run_log"] = f"Analisis video gagal: {info.get('reason')}"[:200]
             save_state(state_path, state)
@@ -344,6 +370,11 @@ def main() -> None:
         if draft.get("gm_note"):
             rooms.setdefault("GM", {"status": "ACTIVE", "note": ""})["note"] = str(draft["gm_note"])[:140]
         state["last_run_log"] = f"Momen dipilih AI: {len(segs)} segmen, total {total}s. Cek lalu set approved true"
+        if auto:
+            print(state["last_run_log"])
+            state["pending_approval"]["approved"] = True
+            _render_now(state, state_path)
+            return
         save_state(state_path, state)
         print(state["last_run_log"])
         return
