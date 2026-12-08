@@ -27,7 +27,7 @@ jobs:
         run: |
           sudo apt-get update -y && sudo apt-get install -y ffmpeg fonts-dejavu-core
           pip install --upgrade pip
-          pip install -U yt-dlp edge-tts
+          pip install -U "yt-dlp[default]" edge-tts
 
       - name: Siapkan cookies YouTube (opsional)
         env:
