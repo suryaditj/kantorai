@@ -15,23 +15,28 @@ def _run(cmd, timeout: int = 240) -> Tuple[bool, str, str]:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     except Exception as e:
         return False, "", str(e)[:200]
-    tail = (p.stderr or "")[-300:].replace("\n", " ")
+    err = p.stderr or ""
+    i = err.find("ERROR:")
+    tail = (err[i:] if i != -1 else err[-300:]).replace("\n", " ")[:300]
     return p.returncode == 0, p.stdout or "", tail
 
 
 def _ytdlp(args: List[str], timeout: int = 240) -> Tuple[bool, str, str]:
     cookies = os.getenv("YT_COOKIES_FILE", "").strip()
+    has_cookies = bool(cookies and Path(cookies).exists())
     variants: List[List[str]] = []
-    if cookies and Path(cookies).exists():
+    if has_cookies:
         variants.append(["--js-runtimes", "node", "--cookies", cookies])
+        variants.append(["--cookies", cookies])
     variants += [["--js-runtimes", "node"], []]
-    last = ""
+    errors: List[str] = []
     for extra in variants:
         ok, out, tail = _run(["yt-dlp"] + extra + args, timeout)
         if ok:
             return True, out, ""
-        last = tail
-    return False, "", last
+        errors.append(tail)
+    prefix = "" if has_cookies else "(cookies tidak terbaca) "
+    return False, "", prefix + errors[0]
 
 
 def _parse_json3(path: Path) -> List[Tuple[float, float, str]]:
