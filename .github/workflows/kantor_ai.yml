@@ -6,6 +6,15 @@ on:
     - cron: "0 7 * * *"
     - cron: "0 13 * * *"
   workflow_dispatch:
+    inputs:
+      keyword:
+        description: "Kata kunci cari video (contoh: MLBB rank mythic)"
+        required: false
+        default: ""
+      source_url:
+        description: "Atau link YouTube langsung (kosongkan kalau pakai kata kunci)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -53,33 +62,8 @@ jobs:
           AI_MODEL: "gpt-6-luna"
           STATE_FILE: "state.json"
           DEFAULT_PRIVACY: "private"
+          SOURCE_URL: "${{ github.event.inputs.source_url }}"
+          SEARCH_QUERY: "${{ github.event.inputs.keyword }}"
+          YT_API_KEY: "${{ secrets.YT_API_KEY }}"
           YT_CLIENT_ID: "${{ secrets.YT_CLIENT_ID }}"
-          YT_CLIENT_SECRET: "${{ secrets.YT_CLIENT_SECRET }}"
-          YT_REFRESH_TOKEN: "${{ secrets.YT_REFRESH_TOKEN }}"
-          TIKTOK_SESSION_ID: "${{ secrets.TIKTOK_SESSION_ID }}"
-        run: python manager.py
-
-      - name: Simpan video hasil (Artifacts)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: klip-hasil
-          path: |
-            output/final_916_short.mp4
-            output/intro_vo.mp3
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Commit updated state.json & voiceover
-        run: |
-          git config user.name "kantor-ai-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add state.json
-          if [ -f "output/intro_vo.mp3" ]; then
-            git add -f output/intro_vo.mp3
-          fi
-          if ! git diff --staged --quiet; then
-            git commit -m "Update Kantor AI state"
-            git pull --rebase
-            git push
-          fi
+          YT_CLIENT_SECRET: "$
