@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-09T19:29:11+07:00",
+  "updated_at": "2026-12-10T04:53:57+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6-luna",
-  "batch_calls_today": 8,
+  "batch_calls_today": 9,
   "upload_privacy": "private",
   "clip_bounds_sec": {
     "min": 60,
@@ -11,7 +11,7 @@
   "rooms": {
     "GM": {
       "status": "ACTIVE",
-      "note": "Prioritaskan reaksi wajah, comms panik, dan zoom momen blunder terakhir."
+      "note": "Konsep klip MLBB; kirim VOD/live agar momen dan timestamp bisa diverifikasi."
     },
     "INTELIJEN": {
       "status": "ACTIVE",
@@ -45,9 +45,9 @@
   "pending_approval": {
     "id": "batch-001",
     "approved": false,
-    "title": "Panik 1 HP: Lord Datang, Squad Malah Buyar!",
-    "hook": "Lord sudah masuk base, HP tinggal secuil, tapi keputusan terakhir malah bikin satu tim panik total!",
-    "intro_vo": "Awalnya kelihatan aman, sampai Lord menghantam inhibitor dan semua pemain kehilangan arah. Simak siapa yang paling dulu bikin blunder!",
+    "title": "Panik Rebut Lord, Satu Retribution Penentu!",
+    "hook": "Lord tinggal seupil—tim panik, jungler masuk sendirian. Retribution siapa yang menang?!",
+    "intro_vo": "Formasi buyar, HP Lord kritis, dan satu keputusan bisa mengakhiri game. Tahan sampai momen Retribution-nya!",
     "source_window": "00:00:00 - 00:01:15",
     "source_url": "",
     "analyzed_url": "",
