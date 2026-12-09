@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-09T02:27:46+07:00",
+  "updated_at": "2026-12-09T19:29:11+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6-luna",
-  "batch_calls_today": 7,
+  "batch_calls_today": 8,
   "upload_privacy": "private",
   "clip_bounds_sec": {
     "min": 60,
@@ -11,7 +11,7 @@
   "rooms": {
     "GM": {
       "status": "ACTIVE",
-      "note": "ACC diproses: Bane Mr. Krabs: Momen Paling Panas!"
+      "note": "Prioritaskan reaksi wajah, comms panik, dan zoom momen blunder terakhir."
     },
     "INTELIJEN": {
       "status": "ACTIVE",
@@ -45,10 +45,10 @@
   "pending_approval": {
     "id": "batch-001",
     "approved": false,
-    "title": "Bane Mr. Krabs: Momen Paling Panas!",
-    "hook": "Bane lagi bikin lawan panik?",
-    "intro_vo": "Siap-siap, momen paling panas Bane dimulai!",
-    "source_window": "00:16:30 - 00:16:45 | 00:03:50 - 00:04:05 | 00:06:10 - 00:06:25 | 00:09:10 - 00:09:25 | 00:12:30 - 00:12:45",
+    "title": "Panik 1 HP: Lord Datang, Squad Malah Buyar!",
+    "hook": "Lord sudah masuk base, HP tinggal secuil, tapi keputusan terakhir malah bikin satu tim panik total!",
+    "intro_vo": "Awalnya kelihatan aman, sampai Lord menghantam inhibitor dan semua pemain kehilangan arah. Simak siapa yang paling dulu bikin blunder!",
+    "source_window": "00:00:00 - 00:01:15",
     "source_url": "",
     "analyzed_url": "",
     "video_duration": 1012,
@@ -64,7 +64,7 @@
       "status": "Selesai"
     }
   ],
-  "last_run_log": "Render sukses (gpt-6-luna): Render 9:16 selesai (5 segmen, 75s)",
+  "last_run_log": "Naskah baru siap di-ACC via gpt-6-luna",
   "last_output": {
     "final_video": "output/final_916_short.mp4",
     "voiceover": "output/intro_vo.mp3",
