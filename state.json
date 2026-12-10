@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-10T04:53:57+07:00",
+  "updated_at": "2026-12-10T10:54:41+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6-luna",
-  "batch_calls_today": 9,
+  "batch_calls_today": 10,
   "upload_privacy": "private",
   "clip_bounds_sec": {
     "min": 60,
@@ -11,7 +11,7 @@
   "rooms": {
     "GM": {
       "status": "ACTIVE",
-      "note": "Konsep klip MLBB; kirim VOD/live agar momen dan timestamp bisa diverifikasi."
+      "note": "Prioritaskan subtitle reaksi panik dan zoom saat HP tinggal satu bar."
     },
     "INTELIJEN": {
       "status": "ACTIVE",
@@ -45,10 +45,10 @@
   "pending_approval": {
     "id": "batch-001",
     "approved": false,
-    "title": "Panik Rebut Lord, Satu Retribution Penentu!",
-    "hook": "Lord tinggal seupil—tim panik, jungler masuk sendirian. Retribution siapa yang menang?!",
-    "intro_vo": "Formasi buyar, HP Lord kritis, dan satu keputusan bisa mengakhiri game. Tahan sampai momen Retribution-nya!",
-    "source_window": "00:00:00 - 00:01:15",
+    "title": "PUBG: Tinggal 1 HP, Paniknya Bikin Squad Ikut Kacau!",
+    "hook": "Zona mengecil, musuh mengepung, dan dia cuma punya satu kesempatan buat clutch.",
+    "intro_vo": "Situasi sudah mustahil: darah sekarat, peluru terbatas, tapi keputusan satu detik bisa mengubah game jadi kemenangan dramatis.",
+    "source_window": "00:12:30 - 00:13:45",
     "source_url": "",
     "analyzed_url": "",
     "video_duration": 1012,
