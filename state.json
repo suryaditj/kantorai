@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-10T22:10:54+07:00",
+  "updated_at": "2026-12-11T06:39:18+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6-luna",
-  "batch_calls_today": 11,
+  "batch_calls_today": 12,
   "upload_privacy": "private",
   "clip_bounds_sec": {
     "min": 60,
@@ -11,7 +11,7 @@
   "rooms": {
     "GM": {
       "status": "ACTIVE",
-      "note": "Prioritaskan reaksi wajah, teriakan, dan subtitle punchline tiap 2-3 detik."
+      "note": "Prioritaskan subtitle besar, zoom reaksi, dan potong jeda kosong."
     },
     "INTELIJEN": {
       "status": "ACTIVE",
@@ -45,10 +45,10 @@
   "pending_approval": {
     "id": "batch-001",
     "approved": false,
-    "title": "PANIK DUA GAME: Lord Dicuri, Zona Menutup!",
-    "hook": "Satu detik tenang, berikutnya tim MLBB kehilangan Lord dan squad PUBG dikepung zona!",
-    "intro_vo": "Dua keputusan panik dalam satu klip: rebut Lord gagal total, lalu rotasi PUBG berubah jadi kepungan maut. Siapa yang paling clutch?",
-    "source_window": "00:00:00 - 00:01:30",
+    "title": "PANIK! Tinggal 1 HP, Squad PUBG Malah Maju Semua",
+    "hook": "Zona mengecil, peluru habis, dan satu keputusan nekat bikin live berubah jadi horor.",
+    "intro_vo": "Dia kira musuh tinggal satu, ternyata satu squad penuh sudah menunggu di balik bukit. Saksikan cara clutch paling panik ini!",
+    "source_window": "00:12:40 - 00:14:00",
     "source_url": "",
     "analyzed_url": "",
     "video_duration": 1012,
