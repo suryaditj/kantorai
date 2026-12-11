@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T06:39:18+07:00",
+  "updated_at": "2026-12-11T13:21:02+07:00",
   "office_mode": "WORK",
   "ai_model": "gpt-6-luna",
   "batch_calls_today": 12,
@@ -64,7 +64,7 @@
       "status": "Selesai"
     }
   ],
-  "last_run_log": "Naskah baru siap di-ACC via gpt-6-luna",
+  "last_run_log": "Fallback template (gpt-6-luna): HTTP 401 (gpt-6-luna): {\"error\":{\"code\":\"invalid_key\",\"message\":\"API Key tidak valid atau telah dinonaktifkan\",\"type\":\"authentication_error\"}} ",
   "last_output": {
     "final_video": "output/final_916_short.mp4",
     "voiceover": "output/intro_vo.mp3",
